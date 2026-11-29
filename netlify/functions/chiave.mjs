@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '8.99';
-const SRV_BUILD = '8.99-1fa2e488';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.03';
+const SRV_BUILD = '9.03-520df3f4';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -140,6 +140,7 @@ export default async (req, context) => {
       if (me.r !== 'a' && dv && dv.codice && st.codici[dv.codice]?.bloccato) dv.bloccato = true;   // giocatore bloccato: tutti i suoi dispositivi
       // bloccato: l'app non si apre, ma la chiave resta sul dispositivo così con “Sblocca” torna a funzionare senza un codice nuovo
       if (me.r !== 'a' && dv?.bloccato) return out({ok: false, attivo: false, bloccato: true, lucchetto: true});
+      if (me.r !== 'a' && !dv && Object.values(st.cestino || {}).some(x => (x.D || []).some(d => d.id === me.d))) return out({ok: false, attivo: false, lucchetto: true, cestino: true});
       if (me.r !== 'a' && !dv) return out({ok: false, attivo: false, lucchetto: true}, 200, delCookie);
       // 8.96 il codice è stato rimesso su un altro browser o telefono: questo si spegne (resta un solo dispositivo attivo per codice)
       if (me.r !== 'a' && (dv.g || 0) !== (me.g || 0)) return out({ok: false, attivo: false, spostato: true, lucchetto: true}, 200, delCookie);
@@ -441,11 +442,29 @@ export default async (req, context) => {
     if (a === 'eliminaGiocatore'){
       const code = normCode(body.codice), c = st.codici[code]; if (!c) return out({ok: false, error: 'codice non trovato'}, 404);
       let n = 0, fino = 0; const s = await store();
+      // 9.00 🗑 cestino: chi viene eliminato (non “reinstalla”) si può ripristinare per 30 giorni, con gli stessi dispositivi
+      if (!body.riattiva){ st.cestino ||= {}; for (const [k, v] of Object.entries(st.cestino)) if (now - v.at > 30 * 864e5) delete st.cestino[k];
+        st.cestino[code] = {at: now, c: JSON.parse(JSON.stringify(c)), D: Object.values(st.dispositivi).filter(d => d.codice === code && !d.admin).map(d => JSON.parse(JSON.stringify(d)))}; }
       for (const d of Object.values(st.dispositivi)) if (d.codice === code && !d.admin){ fino = Math.max(fino, d.fino || 0); delete st.dispositivi[d.id]; n++; if (s.delete){ s.delete('visto/' + d.id).catch(() => {}); } }
       if (body.riattiva){ Object.assign(c, {usi: [], sposta: [], bloccato: false, revocato: false, scade: now + 7 * 864e5, reset: {fino: fino || null, at: now}}); }
       else delete st.codici[code];
       await save(st);
       return out({ok: true, dispositivi: n, riattiva: !!body.riattiva, codice: code.slice(0, 4) + '-' + code.slice(4), nome: c.nome || '', scade: c.scade, durata: c.durata || null, fino: fino || null});
+    }
+    if (a === 'msgStorico'){
+      const s = await store(), LG = (await s.get('msglog', {type: 'json'}).catch(() => null)) || {list: []}, cod = body.codice ? normCode(body.codice) : '';
+      const L = LG.list.filter(x => !cod || x.tutti || (x.codici || []).includes(cod)).slice(-40).reverse(), ids = [...new Set(L.flatMap(x => x.devs || []))].slice(0, 400), R = {};
+      await Promise.all(ids.map(async d => { R[d] = ((await s.get('msg/' + d, {type: 'json'}).catch(() => null)) || {list: []}).list; }));
+      return out({ok: true, list: L.map(x => { const dv = x.devs || []; return {id: x.id, at: x.at, tutti: !!x.tutti, nomi: x.nomi || [], p: x.p || '', testo: x.testo || '', tot: dv.length, letti: dv.filter(d => (R[d] || []).some(m => m.id === x.id && m.letto)).length}; })});
+    }
+    if (a === 'cestinoLista'){
+      const C = st.cestino || {}; return out({ok: true, list: Object.entries(C).filter(([, v]) => now - v.at <= 30 * 864e5).sort((x, y) => y[1].at - x[1].at).map(([k, v]) => ({codice: k.slice(0, 4) + '-' + k.slice(4), nome: v.c?.nome || '', at: v.at, dispositivi: (v.D || []).length}))});
+    }
+    if (a === 'ripristinaGiocatore'){
+      const code = normCode(body.codice), x = (st.cestino || {})[code]; if (!x) return out({ok: false, error: 'non è nel cestino'}, 404);
+      if (st.codici[code]) return out({ok: false, error: 'il codice esiste già'}, 409);
+      st.codici[code] = x.c; for (const d of x.D || []) st.dispositivi[d.id] = d; delete st.cestino[code]; await save(st);
+      return out({ok: true, nome: x.c?.nome || '', dispositivi: (x.D || []).length});
     }
     if (a === 'eliminaDispositivo'){
       const d = st.dispositivi[body.id]; if (!d) return out({ok: false, error: 'dispositivo non trovato'}, 404);
@@ -471,6 +490,8 @@ export default async (req, context) => {
       const s = await store(), id0 = 'm' + rnd(8);
       for (const d of T){ const k = 'msg/' + d.id, M = (await s.get(k, {type: 'json'}).catch(() => null)) || {list: []};
         M.list = [...M.list, {id: id0, at: now, tipo: 'croby', p: preset, testo: preset ? '' : testo, letto: false}].slice(-20); await s.setJSON(k, M); }
+      // 9.00 🕓 registro dei messaggi inviati (per ricordare quando hai scritto e chi ha letto)
+      try { const LG = (await s.get('msglog', {type: 'json'}).catch(() => null)) || {list: []}; LG.list = [...LG.list, {id: id0, at: now, tutti, codici: tutti ? [] : [...cods], nomi: [...new Set(T.map(d => d.nome || ''))].filter(Boolean), p: preset, testo: preset ? '' : testo, devs: T.map(d => d.id)}].slice(-150); await s.setJSON('msglog', LG); } catch {}
       return out({ok: true, n: T.length, nomi: [...new Set(T.map(d => d.nome || ''))].filter(Boolean)});
     }
     // 🛠 avvisa chi ha avuto un errore: “ci sto lavorando” oppure “risolto” (arriva nell'app alla prossima apertura)
