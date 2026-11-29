@@ -635,6 +635,16 @@ try {
     if (mc && !$('#code').value && !Q.get('rinnova')) {
         $('#code').value = mc;
         say($('#msg'), t('myCode'), true);
+        try {
+            const x = new XMLHttpRequest();
+            x.open('POST', F);
+            x.setRequestHeader('content-type', 'application/json');
+            const k = KEYR();
+            if (k)
+                x.setRequestHeader('x-cpu-key', k);
+            x.send(JSON.stringify({ a: 'bootLog', codice: mc, list: [{ tipo: 'codice', why: Q.get('spostata') ? 'codice spostato su un altro dispositivo' : Q.get('scaduto') ? 'accesso scaduto' : 'il codice è stato rimesso in automatico', os: (navigator.userAgent.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0], ver: '' }] }));
+        }
+        catch (e) { }
         if (!Q.get('spostata') && !Q.get('scaduto') && Date.now() - (+sessionStorage.getItem('cpuAuto') || 0) > 30000) {
             setTimeout(() => {
                 const g = $('#go');

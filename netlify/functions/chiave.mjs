@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.03';
-const SRV_BUILD = '9.03-520df3f4';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.04';
+const SRV_BUILD = '9.04-444243c6';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -158,6 +158,19 @@ export default async (req, context) => {
     }
     if (a === 'esci') return out({ok: true}, 200, delCookie);
     // 🐞 errori dai telefoni: uno per tipo (stesso messaggio + punto + versione), con il conteggio e chi l'ha avuto
+    // 9.04 🚦 problemi di apertura: chi non riesce ad aprire l'app (troppo vecchio, lento, bloccato, codice richiesto di nuovo)
+    if (a === 'bootLog'){
+      const L = (Array.isArray(body.list) ? body.list : []).slice(0, 10).filter(e => /^(vecchio|lento|bloccato|aiuto|codice|codiceKo)$/.test(e?.tipo || '')); if (!L.length) return out({ok: true, n: 0});
+      const s = await store(), ua = short(req.headers.get('user-agent')), now = Date.now(); let chi = '', codice = '';
+      try { const st0 = await load(); if (me && me.r !== 'a'){ const d = st0.dispositivi[me.d]; chi = d?.nome || me.n || ''; codice = d?.codice || ''; } else if (me?.r === 'a') chi = 'Croby';
+        if (!chi && body.codice){ const c = st0.codici[normCode(body.codice)]; if (c){ chi = c.nome || ''; codice = normCode(body.codice); } } } catch {}
+      const dev = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'PC' : '?', os = String(L[0].os || '').slice(0, 40);
+      const k = (codice || chi || 'anonimo') + '|' + dev + '|' + os.replace(/ Chrome \d+/, ''), B = (await s.get('bootlog', {type: 'json'}).catch(() => null)) || {list: []};
+      let x = B.list.find(y => y.k === k); if (!x){ x = {k, chi: chi || '', codice: codice ? codice.slice(0, 4) + '-' + codice.slice(4) : '', dev, os, first: now, n: {}}; B.list.push(x); }
+      for (const e of L){ x.n[e.tipo] = (x.n[e.tipo] || 0) + 1; x.ultimo = {tipo: e.tipo, why: String(e.why || '').slice(0, 160), ms: Math.round(+e.ms || 0), t: now}; }
+      x.last = now; x.ver = String(L[0].ver || '').slice(0, 12); x.os = os || x.os; x.app = !!L[0].app; x.letto = false; if (chi) x.chi = chi;
+      B.list = B.list.sort((a, b) => b.last - a.last).slice(0, 150); await s.setJSON('bootlog', B); return out({ok: true});
+    }
     if (a === 'errLog'){
       const L = Array.isArray(body.list) ? body.list.slice(0, 10) : []; if (!L.length) return out({ok: true, n: 0});
       const s = await store(), ua = short(req.headers.get('user-agent')), now = Date.now();
@@ -385,6 +398,10 @@ export default async (req, context) => {
       await s.setJSON(k, x); return out({ok: true});
     }
     if (!me || me.r !== 'a') return out({ok: false, error: 'solo il proprietario'}, 403);
+    if (a === 'bootLista'){ const s = await store(), B = (await s.get('bootlog', {type: 'json'}).catch(() => null)) || {list: []}; return out({ok: true, list: B.list.filter(x => now - x.last < 60 * 864e5)}); }
+    if (a === 'bootVisto'){ const s = await store(), B = (await s.get('bootlog', {type: 'json'}).catch(() => null)) || {list: []}; const k = String(body.k || '');
+      if (body.tutti) B.list.forEach(x => { x.letto = true; }); else if (body.via) B.list = B.list.filter(x => x.k !== k); else { const x = B.list.find(y => y.k === k); if (x) x.letto = true; }
+      await s.setJSON('bootlog', B); return out({ok: true}); }
     if (a === 'accLista'){
       const s = await store(), keys = s.list ? (await s.list({prefix: 'acc/'})).blobs.map(b => b.key) : [];
       const all = (await Promise.all(keys.map(k => s.get(k, {type: 'json'}).catch(() => null)))).filter(Boolean).sort((x, y) => y.at - x.at);
