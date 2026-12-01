@@ -1,26 +1,35 @@
 COACH PLAY UP – versione OFFLINE (by Croby · © 2026 Croby, tutti i diritti riservati)
 
 Questa versione ha tutto dentro: non usa Claude né altri servizi su internet.
-Serve internet solo la prima volta che apri il sito (scarica circa 26 MB sul dispositivo)
-e quando vuoi ricevere una versione nuova. Poi funziona anche in modalità aereo.
+Serve internet la prima volta che apri il sito e quando vuoi ricevere una versione nuova. Poi funziona anche in modalità aereo.
 
-METTERLA ONLINE (una volta sola, dal computer)
-1. Entra nel tuo account su https://app.netlify.com
-2. Apri il progetto (o creane uno con "Deploy manually") > scheda Deploys.
-3. Trascina nel riquadro la cartella "coach-play-up" (quella con index.html dentro).
-4. Aspetta la scritta verde "Published".
+METTERLA ONLINE E AGGIORNARLA (solo da GitHub)
+L'app si aggiorna SOLO caricando i file su GitHub: Netlify pubblica da solo.
+NON trascinare la cartella su Netlify (le funzioni del lucchetto e del collegamento
+a internet funzionano solo se il sito arriva da GitHub).
+1. Scompatta il file "Coach-Play-Up-aggiornamento-X.zip".
+2. Su GitHub apri il repository coach-play-up > "Add file" > "Upload files".
+3. Trascina TUTTO il contenuto scompattato (anche la cartella "netlify", "sw.js",
+   "netlify.toml" e "package.json") > "Commit changes".
+4. Aspetta 1-2 minuti: Netlify pubblica da solo la versione nuova.
+Le cartelle che non sono nello zip (icons, lib, pdf, pose) restano su GitHub come sono:
+non vanno cancellate.
 
 INSTALLARLA
-Nell'app, in alto, ci sono i pulsanti "Installa su Android" e "Installa su iOS":
+Nell'app, in alto, c'è il pulsante "Installa adesso":
 su Android apre la finestra di installazione, su iPhone/iPad indica con una freccia dove toccare.
 - iPhone/iPad: Safari > Condividi > "Aggiungi alla schermata Home".
 - Android: Chrome > menu ⋮ > "Installa app".
 - PC/Mac: Chrome o Edge > icona di installazione nella barra degli indirizzi.
-Apri l'app una volta con internet e aspetta qualche secondo: da quel momento è tutta sul dispositivo.
+Apri l'app una volta con internet e lasciala aperta un minuto: da quel momento si apre
+anche senza internet. Le parti grandi (lettura delle foto, PDF, Excel, analisi video)
+si salvano dopo, con calma; con internet lentissimo solo quando le usi.
 
-AGGIORNARLA
-Trascina la nuova cartella nella scheda Deploys dello stesso progetto.
-Chi ha l'app installata riceve la nuova versione la prima volta che la apre con internet.
+TELEFONI LENTI
+Dalla versione 9.07 l'app si apre anche senza internet e, se il segnale è debole,
+dopo 4 secondi apre la copia salvata sul telefono invece di restare bloccata.
+Se un telefono resta bloccato lo stesso: apri il link "Ripara l'app" (pannello admin >
+Assistenza > Link Ripara); i dati del giocatore restano.
 
 COLLEGARLA A INTERNET (gratis, facoltativo)
 Con il collegamento l'app può: cercare RG e differenziale di una palla su più fonti
