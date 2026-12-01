@@ -1,4 +1,4 @@
-const CACHE = 'coach-play-up-v9.09-6d06537a';
+const CACHE = 'coach-play-up-v9.13-09bbfe62';
 const FILES = [
     "./",
     "./icons/android-maskable-192.png",
@@ -99,6 +99,10 @@ self.addEventListener('fetch', e => {
     if (r.mode === 'navigate') {
         const home = url.pathname === '/' || url.pathname.endsWith('/index.html');
         if (!home) {
+            e.respondWith(fetch(r).catch(() => caches.match('./index.html', { ignoreSearch: true })));
+            return;
+        }
+        if (url.searchParams.has('v')) {
             e.respondWith(fetch(r).catch(() => caches.match('./index.html', { ignoreSearch: true })));
             return;
         }

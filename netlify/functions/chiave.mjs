@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.09';
-const SRV_BUILD = '9.09-6d06537a';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.13';
+const SRV_BUILD = '9.13-09bbfe62';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -218,6 +218,15 @@ export default async (req, context) => {
       const gemello = first && now - usi[0] <= 24 * 3600e3 && ((apple(first.ua) && apple(uaNow) && !/Android|Windows/.test(uaNow)) || (andr(first.ua) && andr(uaNow))) && !(me && me.d === first.id);
       // 📱 Croby può permettere 2 o 3 dispositivi con lo stesso codice (es. telefono + tablet): stessa scadenza del primo
       const mine = Object.values(st.dispositivi).filter(x => x.codice === code && !x.admin), extra = usi.length && !gemello && (c.max || 1) > 1 && mine.length < (c.max || 1) && !(me && mine.some(x => x.id === me.d));
+      // 9.12 app installata sulla schermata Home (iPhone: memoria separata da Safari): anche dopo le prime 24 ore resta lo stesso telefono, senza spostamento.
+      // Una sola volta per dispositivo, stessa piattaforma, e solo se lì l'app è stata usata nelle ultime 6 ore (un codice prestato non passa).
+      if (body.app === true && usi.length && !gemello && mine.length && !(me && mine.some(x => x.id === me.d))){
+        const s2 = await store(); let tw = null, bt = 0;
+        const win = x => /Windows/.test(x || '');
+        for (const x of mine){ if (x.bloccato || x.appTw) continue; if (!((apple(x.ua) && apple(uaNow) && !/Android|Windows/.test(uaNow)) || (andr(x.ua) && andr(uaNow)) || (win(x.ua) && win(uaNow)))) continue;
+          const t = (await s2.get('visto/' + x.id, {type: 'json'}).catch(() => null))?.t || x.app || x.at || 0; if (now - t < 6 * 3600e3 && t >= bt){ tw = x; bt = t; } }
+        if (tw){ tw.appTw = now; tw.app = now; await save(st);
+          return out({ok: true, nome: tw.nome || c.nome || '', fino: tw.fino || null, rinnovo: false, ios: true, allenatore: !!(tw.allenatore || c.allenatore)}, 200, setCookie(await sign({d: tw.id, r: 'u', n: tw.nome || c.nome || '', i: now, f: tw.fino || null, g: tw.g || 0}, admin))); } }
       if (extra){ const fino0 = Math.max(0, ...mine.map(x => x.fino || 0)) || null, d2 = 'dev-' + rnd(10); usi.push(now); c.usi = usi;
         st.dispositivi[d2] = {id: d2, nome: c.nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st);
         return out({ok: true, nome: c.nome || '', fino: fino0, rinnovo: false, altro: true, allenatore: !!c.allenatore}, 200, setCookie(await sign({d: d2, r: 'u', n: c.nome || '', i: now, f: fino0}, admin))); }
