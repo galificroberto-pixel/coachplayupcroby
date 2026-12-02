@@ -668,10 +668,12 @@ if (Q.get('spostata'))
 fetch(F + '?a=stato&_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin', headers: { 'x-cpu-key': KEYR() } }).then(r => r.json()).then(j => {
     KEYS(j);
     if (IS_IOS && !SA && Q.get('installa')) {
-        if (j.codice && !$('#code').value) {
-            $('#code').value = j.codice;
+        const cc = j.codice || CODE();
+        if (cc && !Q.get('c')) {
+            if (!$('#code').value)
+                $('#code').value = cc;
             try {
-                history.replaceState(null, '', 'attiva.html?installa=1&c=' + encodeURIComponent(j.codice));
+                history.replaceState(null, '', 'attiva.html?installa=1&c=' + encodeURIComponent(cc));
             }
             catch (_a) { }
             iosGuide('app');
