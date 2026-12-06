@@ -1,4 +1,4 @@
-const CACHE = 'coach-play-up-v9.24-6dd4292f';
+const CACHE = 'coach-play-up-v9.30-5830020b';
 const FILES = [
     "./",
     "./icons/android-maskable-192.png",
@@ -103,18 +103,22 @@ self.addEventListener('fetch', e => {
             return;
         }
         if (url.searchParams.has('v')) {
-            e.respondWith(fetch(r).catch(() => caches.match('./index.html', { ignoreSearch: true })));
+            e.respondWith(fetch(r).then(res => { if (res.ok) {
+                const cp = res.clone();
+                caches.open(CACHE).then(c => c.put('./index.html', cp)).catch(() => { });
+            } return res; }).catch(() => caches.match('./index.html', { ignoreSearch: true })));
             return;
         }
         e.respondWith((async () => {
             const saved = await caches.match('./index.html', { ignoreSearch: true });
-            const net = fetch(r).then(res => { if (res.ok) {
+            if (saved)
+                return saved;
+            const res = await fetch(r);
+            if (res.ok) {
                 const cp = res.clone();
                 caches.open(CACHE).then(c => c.put('./index.html', cp)).catch(() => { });
-            } return res; });
-            if (!saved)
-                return net;
-            return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 4000))]);
+            }
+            return res;
         })());
         return;
     }
