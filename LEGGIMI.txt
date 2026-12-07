@@ -28,6 +28,9 @@ si salvano dopo, con calma; con internet lentissimo solo quando le usi.
 TELEFONI LENTI
 Dalla versione 9.07 l'app si apre anche senza internet e, se il segnale è debole,
 dopo 4 secondi apre la copia salvata sul telefono invece di restare bloccata.
+Dalla versione 9.38 l'app è divisa in 3 file: "index.html" (la pagina), "app.js" (il programma)
+e "i18n.js" (le traduzioni in inglese e filippino). Vanno caricati TUTTI e tre insieme su GitHub.
+Così il telefono ricorda il programma già pronto e l'app si apre prima.
 Se un telefono resta bloccato lo stesso: apri il link "Ripara l'app" (pannello admin >
 Assistenza > Link Ripara); i dati del giocatore restano.
 

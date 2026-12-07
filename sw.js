@@ -1,4 +1,4 @@
-const CACHE = 'coach-play-up-v9.37-e40b0d65';
+const CACHE = 'coach-play-up-v9.39-f33ad1dc';
 const FILES = [
     "./",
     "./icons/android-maskable-192.png",
@@ -16,6 +16,8 @@ const FILES = [
     "./icons/pc-48.png",
     "./icons/pc-512.png",
     "./icons/pc-64.png",
+    "./app.js",
+    "./i18n.js",
     "./index.html",
     "./lib/fonts/BarlowCondensed-Bold.ttf",
     "./lib/fonts/BarlowCondensed-Medium.ttf",
@@ -38,7 +40,7 @@ const FILES = [
     "./pose/movenet.js",
     "./pose/tf.js"
 ];
-const FRESH = ['./', './index.html', './manifest.webmanifest'];
+const FRESH = ['./', './index.html', './app.js', './i18n.js', './manifest.webmanifest'];
 const HEAVY = FILES.filter(f => /^\.\/(lib\/ocr|lib\/pdfjs|lib\/xlsx|pose)\//.test(f)), CORE = FILES.filter(f => !HEAVY.includes(f));
 const keepOld = (c, f) => caches.match(f, { ignoreSearch: true }).then(old => old ? c.put(f, old) : null).catch(() => null);
 self.addEventListener('install', e => {
