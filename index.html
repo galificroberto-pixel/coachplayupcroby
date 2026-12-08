@@ -18,7 +18,7 @@
 /* 🐞 sentinella degli errori: scritta in JavaScript “vecchio” apposta, così funziona anche se il resto dell'app non parte
    (es. telefoni vecchi). Raccoglie gli errori, li tiene in memoria e li manda a Croby quando c'è internet. */
 (function(){
-  var V = '9.46', K = 'errQ', seen = {}, t = null;
+  var V = '9.47', K = 'errQ', seen = {}, t = null;
   var ON = (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent/.test(location.hostname);
   function q(){ try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e){ return []; } }
   function osInfo(){ var ua = navigator.userAgent || '', m = ua.match(/OS (\d+)_(\d+)/), o = ''; if (m) o = 'iOS ' + m[1] + '.' + m[2]; else { m = ua.match(/Android (\d+(\.\d+)?)/); if (m) o = 'Android ' + m[1]; } m = ua.match(/Chrome\/(\d+)/); if (m) o += ' Chrome ' + m[1]; return o; }
@@ -3504,6 +3504,40 @@ html,body,button,a,[role="button"],label,summary{touch-action:manipulation}
   .strength:not(.tipon):hover::after{content:none!important}
   .hcard:hover,.homegrid .hcard:hover{box-shadow:none}
 }
+/* 9.47 pannello admin nuovo */
+#admPop.adm47 .a47card{max-width:640px;padding:0!important;overflow:auto;display:block;border-radius:22px}
+#admPop .a47h{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 14px;background:linear-gradient(135deg,#1b2a3a,#24405c);color:#fff}
+#admPop .a47ht{display:flex;align-items:center;gap:12px}#admPop .a47hi{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);font-size:24px}
+#admPop .a47h b{display:block;font:900 19px/1.15 var(--f-ui,system-ui)}#admPop .a47h small{display:block;font:600 12.5px/1.3 var(--f-ui,system-ui);opacity:.75;margin-top:2px}
+#admPop .a47close{all:unset;cursor:pointer;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:900 18px var(--f-ui,system-ui)}
+#admPop .a47kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 14px 4px}
+#admPop .a47k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--chip,#f2f4f7);border:1.5px solid transparent;min-height:72px}
+#admPop .a47k b{font:900 26px/1 var(--f-ui,system-ui);color:var(--ink,#14202b)}#admPop .a47k span{font:700 11.5px/1.2 var(--f-ui,system-ui);color:var(--muted,#5b6875)}
+#admPop .a47k.g b{color:#1f8a4c}#admPop .a47k.r.on{border-color:#e0313f;background:#fdecef}#admPop .a47k.r.on b{color:#c41e3a}#admPop .a47k.o.on{border-color:#e0a33b;background:#fff3df}#admPop .a47k.o.on b{color:#a35f00}#admPop .a47k.b.on{border-color:#3a86ff;background:#e7f0ff}#admPop .a47k.b.on b{color:#1f5fcc}
+#admPop .a47cta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:10px 14px 4px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#c41e3a,#e0313f);color:#fff;box-shadow:0 6px 18px rgba(196,30,58,.28)}
+#admPop .a47cta>span:first-child{font-size:26px}#admPop .a47cta b{display:block;font:900 17px/1.15 var(--f-ui,system-ui)}#admPop .a47cta small{display:block;font:600 12.5px/1.25 var(--f-ui,system-ui);opacity:.9}#admPop .a47cta i{margin-left:auto;font:900 24px var(--f-ui,system-ui);font-style:normal}
+#admPop .a47todo,#admPop .a47s{padding:10px 14px 2px}#admPop h5{margin:6px 0 8px;font:900 12px/1 var(--f-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6875)}
+#admPop .a47row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:0 0 6px;border-radius:12px;font:700 14.5px/1.2 var(--f-ui,system-ui)}
+#admPop .a47row b{font:900 20px var(--f-ui,system-ui)}#admPop .a47row i{margin-left:auto;font-style:normal;font-weight:900;opacity:.6}
+#admPop .a47row.r{background:#fdecef;color:#8e1524}#admPop .a47row.o{background:#fff3df;color:#7a4a00}#admPop .a47row.b{background:#e7f0ff;color:#173f88}
+#admPop .a47ok{margin:0;padding:12px;border-radius:12px;background:#e8f6ee;color:#1f6b3c;font:800 14.5px var(--f-ui,system-ui)}
+#admPop .a47q{display:block;width:calc(100% - 28px);margin:12px 14px 2px;box-sizing:border-box;min-height:46px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line,#d8dee6);background:var(--surface,#fff);color:var(--ink,#14202b);font:600 15px var(--f-ui,system-ui)}
+#admPop .a47grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){#admPop .a47grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#admPop .a47t{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;background:var(--surface,#fff);border:1.5px solid var(--line,#e2e7ee);min-height:76px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#admPop .a47t[hidden],#admPop .a47s[hidden]{display:none}
+#admPop .a47i{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;font-size:20px;background:var(--chip,#f2f4f7)}
+#admPop .a47x{min-width:0}#admPop .a47x b{display:block;font:800 14.5px/1.2 var(--f-ui,system-ui);color:var(--ink,#14202b)}#admPop .a47x small{display:block;margin-top:3px;font:600 12px/1.25 var(--f-ui,system-ui);color:var(--muted,#5b6875)}
+#admPop .a47t i{position:absolute;right:10px;top:10px;font-style:normal;font-weight:900;opacity:.35}
+#admPop .a47t em{position:absolute;right:8px;top:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0313f;color:#fff;font:900 12px/22px var(--f-ui,system-ui);font-style:normal;text-align:center}
+#admPop .a47s.red .a47i{background:#fdecef}#admPop .a47s.ora .a47i{background:#fff3df}#admPop .a47s.blu .a47i{background:#e7f0ff}#admPop .a47s.gry .a47i{background:#eef1f4}
+#admPop .a47foot{margin:10px 14px 16px;font:600 12.5px var(--f-ui,system-ui);color:var(--muted,#5b6875);text-align:center}
+:root[data-theme="dark"] #admPop .a47row.r,:root[data-theme="dark"] #admPop .a47k.r.on{background:#3a1218}:root[data-theme="dark"] #admPop .a47row.o,:root[data-theme="dark"] #admPop .a47k.o.on{background:#3a2a0e}:root[data-theme="dark"] #admPop .a47row.b,:root[data-theme="dark"] #admPop .a47k.b.on{background:#14233d}:root[data-theme="dark"] #admPop .a47row{color:#fff}:root[data-theme="dark"] #admPop .a47ok{background:#123222;color:#bff0d2}
+@media (max-width:380px){#admPop .a47kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#admPop .a47grid{grid-template-columns:1fr}}
+#admPop .a47h{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;text-align:left!important;justify-content:space-between!important;margin:0!important}
+#admPop .a47ht{flex:1 1 auto;min-width:0;text-align:left}#admPop .a47h .a47close{flex:0 0 auto}
+#admPop .a47x{padding-right:22px}
+@media (max-width:520px){#admPop .a47kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#admPop .a47k{min-height:0;flex-direction:row;align-items:center;gap:10px}#admPop .a47k b{font-size:24px}}
 @media (prefers-reduced-motion:reduce){#fxBig.go,.lanehero.hit .lhtxt{animation-duration:.01s}.hcard:hover .hic.hsvg svg{animation:none}}
 
 @media (max-width:560px){.hdrbtns{flex-wrap:nowrap;gap:5px}.hdrbtns .mini{padding-inline:9px;font-size:13.5px;white-space:nowrap;min-width:0}}
@@ -3791,7 +3825,7 @@ html.gfocus .gqmodes{display:none}
   <header>
     <div class="mustinst" id="mustInst" hidden role="status"><span class="mi-ico" aria-hidden="true">📲</span><strong id="miTitle">Installa l’app sul telefono: ci vuole un minuto</strong><p id="miText">Così si apre dall’icona come le altre app, funziona anche senza internet e il telefono tiene al sicuro i tuoi dati (borsa, diario, partite).</p><div class="mi-go"><button type="button" class="btn" id="miGo">📲 Installa adesso · 1 minuto</button><button type="button" class="mini mi-later" id="miLater">Più tardi</button></div></div>
     <div class="toprow">
-      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.46</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
+      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.47</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
       <div class="hdrbtns"><button type="button" class="mini helpbtn" id="helpBtn" title="Aiuto: guida rapida, istruzioni, testo più grande">💬 Aiuto</button><button type="button" class="mini bellbtn" id="bellBtn" hidden aria-expanded="false" title="Avvisi">🔔 <b id="bellN" data-noi18n></b></button><button type="button" class="mini modebtn" id="modeBtn" aria-live="polite"></button><button type="button" class="mini menubtn" id="menuBtn" aria-expanded="false" aria-controls="hdrMenu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button></div>
       <div class="tools hdrmenu" id="hdrMenu" role="menu" aria-label="Menu">
       <div class="hmhead"><strong>☰ Menu</strong><button type="button" class="mini" id="menuClose">✕</button></div>
@@ -4396,7 +4430,7 @@ html.gfocus .gqmodes{display:none}
     </div>
   </section>
   <footer class="legal">
-    <strong>Coach Play Up</strong> <span data-appver>v9.46</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
+    <strong>Coach Play Up</strong> <span data-appver>v9.47</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
     <p>È vietato copiare, modificare, distribuire o usare questa applicazione, in tutto o in parte, senza il consenso scritto dell’autore. Per richieste contatta Croby.</p>
     <p class="small">I testi dei regolamenti appartengono a FISBB. Componenti di terze parti usati con le loro licenze: MoveNet e TensorFlow.js (Google, Apache 2.0), jsPDF (MIT), PDF.js (Mozilla, Apache 2.0).</p>
   </footer>
@@ -8284,7 +8318,7 @@ Associazioni Sportive di Centro: si gioca con le palle del centro e olio massimo
 Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, oltre 121), gare con o senza rampa, gare unificate con partner.
 </script>
 
-<script>window.__I18NV="a87c0c6c";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=a87c0c6c"><\/script>');})();</script>
+<script>window.__I18NV="0033ef9d";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=0033ef9d"><\/script>');})();</script>
 <script>
 /* 8.94 pezzi mancanti sui browser vecchi (scritto in JavaScript vecchio apposta) */
 (function(){
@@ -8365,7 +8399,7 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
       x.onload = function(){ try { if (x.status === 200 && JSON.parse(x.responseText).ok) localStorage.setItem(BQ, JSON.stringify(bq().slice(Q.length))); } catch (e){} };
       x.send(JSON.stringify({a: 'bootLog', list: Q, codice: c})); } catch (e){} }
   window.__bootLog = function(tipo, why, ms){ try { var Q = bq(), app = false; try { app = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e){}
-    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.46', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
+    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.47', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
   // la volta prima l'app si era aperta ma non era mai arrivata pronta?
   var nav0 = (window.performance && performance.timing && performance.timing.navigationStart) || T0, prev = 0, hb = 0;
   try { prev = +localStorage.getItem('bootPend') || 0; hb = +localStorage.getItem('bootBeat') || 0; localStorage.setItem('bootPend', String(Date.now())); localStorage.removeItem('bootBeat'); } catch (e){}
@@ -8377,4 +8411,4 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
   var _show = show; show = function(kind){ var was = shown; _show(kind); if (!was && shown) window.__bootLog(kind === 'old' ? 'vecchio' : 'aiuto', why || (kind === 'old' ? 'browser troppo vecchio' : 'più di 25 secondi'), Date.now() - nav0); };
 })();
 </script>
-<script src="app.js?v=ac07a8ed"></script>
+<script src="app.js?v=5ae926c0"></script>
