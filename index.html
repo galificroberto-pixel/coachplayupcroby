@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>window.COACH_OFFLINE = true;</script>
 <meta charset="utf-8">
 <title>Coach Play Up</title>
@@ -18,7 +18,7 @@
 /* 🐞 sentinella degli errori: scritta in JavaScript “vecchio” apposta, così funziona anche se il resto dell'app non parte
    (es. telefoni vecchi). Raccoglie gli errori, li tiene in memoria e li manda a Croby quando c'è internet. */
 (function(){
-  var V = '9.48', K = 'errQ', seen = {}, t = null;
+  var V = '9.53', K = 'errQ', seen = {}, t = null;
   var ON = (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent/.test(location.hostname);
   function q(){ try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e){ return []; } }
   function osInfo(){ var ua = navigator.userAgent || '', m = ua.match(/OS (\d+)_(\d+)/), o = ''; if (m) o = 'iOS ' + m[1] + '.' + m[2]; else { m = ua.match(/Android (\d+(\.\d+)?)/); if (m) o = 'Android ' + m[1]; } m = ua.match(/Chrome\/(\d+)/); if (m) o += ' Chrome ' + m[1]; return o; }
@@ -3555,6 +3555,115 @@ html,body,button,a,[role="button"],label,summary{touch-action:manipulation}
 #bootPop .a47h{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;text-align:left!important;justify-content:space-between!important;margin:0!important}
 #bootPop .a47ht{flex:1 1 auto;min-width:0;text-align:left}
 #bootPop .a47h .a47close{flex:0 0 auto}
+/* 9.49 il pulsante “👥 +” per aggiungere giocatori torna grande e staccato dal bollino */
+#gDock .gmbar [data-gmadd]{min-width:52px!important;min-height:40px!important;padding-left:10px!important;padding-right:10px!important;font-size:15px!important}
+#gDock .gmbar [data-gmadd] + .lv41mode{margin-left:8px!important}
+/* 9.50 schermi piccoli: pista e nomi su una riga, tastierino e birilli sempre visibili */
+#gDock .lv50top{display:flex;gap:6px;align-items:stretch;margin:0 8px 4px;flex:0 0 auto}
+#gDock .lv50top>.lv30lane{margin:0!important;width:auto!important;flex:1 1 auto;min-width:0}
+#gDock.lv50 .lv30lane{flex-wrap:nowrap;padding:2px 10px;gap:8px;white-space:nowrap;min-height:44px;font-size:clamp(14px,4.2vw,17px)}
+#gDock.lv50 .lv30lane b{font-size:clamp(26px,7.6vw,32px)}
+#gDock.lv50 .lv30lane small{flex-basis:auto;font-size:13px}
+#gDock.lv50 .lv30lane .sh{display:none}
+@media (max-width:440px){#gDock.lv50 .lv30lane .lg{display:none}#gDock.lv50 .lv30lane .sh{display:inline}}
+#gDock .lv50top>.lv41mode{flex:0 0 auto;display:inline-flex!important;align-items:center;min-height:44px;padding:2px 10px;border-radius:14px;border:2px solid #9ad8ff;background:#14324a;color:#fff;font:900 12px/1.1 var(--f-ui,system-ui);white-space:nowrap;cursor:pointer}
+html.lvsun #gDock .lv50top>.lv41mode{background:#fff!important;color:#000!important;border-color:#000!important}
+#gDock .gmbar.lv50one{flex-wrap:nowrap!important}
+#gDock .gmbar.lv50one>.gmp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gDock .gmbar.lv50one>[data-gmadd],#gDock .gmbar.lv50one>.lv41mode{flex:0 0 auto}
+#gDock .gmbar.lv50one .lfxtools{flex:0 1 auto;min-width:0}
+#gDock .gmbar.lv50one .lfxtb{min-width:0;flex:0 1 auto}
+#gDock .gmbar.lv50one .lfxtb.ball b{max-width:18vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gDock.lv50b .lv24line,#gDock.lv50b .lv30lane small{display:none!important}
+#gDock.lv50b .lv30lane,#gDock.lv50b .lv50top>.lv41mode{min-height:36px}
+#gDock.lv50b .lv30lane b{font-size:26px}
+#gDock.lv50c .gmbar [data-gmadd]{min-height:34px!important}
+#gDock.lv50c .gmbar .gmp,#gDock.lv50c .gmbar .lfxtb{min-height:32px!important}
+#gDock.lv50c .lfxbar .lfxbig{min-height:40px!important;padding-top:4px!important;padding-bottom:4px!important}
+html.lfx:not(.lfxT):not(.lfxPL):not(.lfxL) #gDock.lv50c.lv50c .gdpanel{grid-template-rows:minmax(56px,1fr) minmax(0,max(140px,50%))!important}
+#gDock.lv50 .gdpanel{min-height:190px}
+#gDock .gmbar.lv50one .lfxtb.lfxline{flex:0 0 auto}
+#gDock .gmbar.lv50one>.gmp{flex:0 1 auto;max-width:42%}
+#gDock .gmbar.lv50one>[data-gmadd]{min-width:44px!important;padding-left:6px!important;padding-right:6px!important}
+#gDock .gmbar.lv50one .lfxtools{flex:1 1 0;justify-content:flex-end}
+#gDock .gmbar.lv50one .lfxtb.ball{flex:0 1 auto;min-width:44px}
+/* 9.50 torneo su schermi piccoli: riquadri bassi, birilli e tastierino prima di tutto */
+#gDock.lv50c .lv27sp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;padding:3px 8px!important;margin-bottom:4px}
+#gDock.lv50c .lv27sp .t{font-size:12px!important}
+#gDock.lv50c .lv27sp .n{margin:0!important;gap:10px!important}
+#gDock.lv50c .lv27sp .n b{font-size:20px!important}
+#gDock.lv50c .lv27sp .w,#gDock.lv50c .lv27sp .why,#gDock.lv50c .lv27sp .p{display:none!important}
+#gDock.lv50c .lv27sp .lv41ty{flex-basis:100%;margin:0;font-size:11.5px}
+#gDock.lv50c .lv27sp .lv39sw{min-height:30px!important;padding:2px 10px!important;margin:0!important;font-size:12px!important}
+#gDock.lv50c .lv32ln small,#gDock.lv50c .lv32s small{display:none!important}
+#gDock.lv50c .lv32ln,#gDock.lv50c .lv32r{min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}
+#gDock.lv50c .lv32{padding-top:3px!important;padding-bottom:3px!important;margin-bottom:4px!important}
+#gDock.lv50c .gddeck .lv34tip.ov{display:none!important}
+#gDock.lv50d .lv27sp .lv41ty,#gDock.lv50d .lv32s{display:none!important}
+#gDock.lv50d .lv27sp .lv39sw{min-height:28px!important}
+@media (max-width:345px){#gSheet #lfxHead .lv41mode .lv50tx{display:none}#gSheet #lfxHead .lv41mode{padding:2px 8px!important}}
+#gDock.lv50 .gddeck .lv34tip.ov{display:none!important}
+#gDock.lv50c .lv32s{display:none!important}
+#gDock.lv50c .lv32ln{display:flex!important;flex-direction:row!important;align-items:center;gap:6px}
+#gDock.lv50c .lv32ln small:first-child{display:inline!important;font-size:12px}
+/* 9.50 i pulsanti “Solo …” stanno ai lati: i birilli non finiscono mai sotto */
+#gDock .gddeck.lv50pad > .deck{box-sizing:border-box;padding-left:68px;padding-right:68px}
+#gDock .gddeck.lv50noq > .lv33q{display:none!important}
+/* 9.50 finestra dello spare dentro lo spazio dei birilli */
+#spCard.spcpop.spc50{inset:auto;right:auto;bottom:auto;padding:0;background:none;align-items:stretch;justify-content:stretch;overflow:visible;z-index:70}
+#spCard.spc50>.spcard{width:100%;max-width:none!important;max-height:100%;height:100%;margin:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#spCard.spc50>.spcard>*{flex:0 0 auto;margin-top:0;margin-bottom:0}
+#spCard.spc50 .spch{min-height:0}#spCard.spc50 .spch b{font-size:17px}
+#spCard.spc50 .spcx{width:40px!important;height:40px!important;min-height:0!important;font-size:18px}
+#spCard.spc50 .spcq{font-size:15px!important;line-height:1.25;margin:0}
+#spCard.spc50 .spckbtns{gap:8px}
+#spCard.spc50 .spckb{min-height:0!important;padding:8px 8px!important}
+#spCard.spc50 .spckb b{font-size:17px!important;line-height:1.15}
+#spCard.spc50 .spckb small{font-size:12px!important}
+#spCard.spc50 .spckb svg.spcbl{width:28px;height:28px}
+#spCard.spc50 .scein{min-height:32px;font-size:13px}
+#spCard.spc50 .spckind{padding:6px 10px!important;min-height:0}
+#spCard.spc50 .spcbig3 > div{gap:6px}
+#spCard.spc50 .spclane3{min-height:0}
+#spCard.spc50 .spclane3 svg{max-height:min(240px,34vh)!important;width:auto;margin:0 auto;display:block}
+#spCard.spc50 .spcclose{position:sticky;bottom:0;z-index:3;min-height:44px;order:-1}
+#spCard.spc50 .spcclose{order:0}
+#spCard.spc50s .spckbtns svg.spcbl,#spCard.spc50s .spckb small,#spCard.spc50s .sptcount,#spCard.spc50s .scein,#spCard.spc50s .spcq{display:none!important}
+#spCard.spc50s.spc50s .spcask .spcq{display:block!important;font-size:14px!important}
+#spCard.spc50s .spckb b{font-size:16px!important}
+#spCard.spc50s .spcbig3 p{display:none}
+#spCard.spc50s .spclane3 svg{max-height:150px!important}
+#spCard.spc50s .spckind .spcbx{transform:scale(.85);transform-origin:left center}
+#spCard.spc50 .spckb > i{position:static!important;display:block;margin:2px auto 0;transform:none!important;font-size:10.5px!important;padding:1px 6px!important;width:max-content;max-width:100%}
+#spCard.spc50s .spckb > i{display:none!important}
+#spCard.spc50 .spch{order:-3}#spCard.spc50 .spcbig3{order:-2}#spCard.spc50 .spckind{order:-1}
+#spCard.spc50 .spcclose{position:static}
+#spCard.spc50s .spcclose{display:none!important}
+#spCard.spc50s .spckind{padding:4px 8px!important;border-width:2px}
+#spCard.spc50s .spckind span{font-size:16px!important}
+#spCard.spc50s .spckind svg{width:28px!important;height:28px!important}
+#spCard.spc50s .spckch{min-height:30px!important;padding:2px 10px!important;font-size:13px!important}
+#spCard.spc50s .spcbig3 > div > *{padding:3px 4px!important}
+#spCard.spc50 .spckind{flex-wrap:nowrap!important}#spCard.spc50 .spcbx{flex:1 1 auto!important}
+/* 9.50 niente scritte nello spazio tra tabellone e pannello; più giocatori su telefoni piccoli */
+html.gdocked.lfx #gSheet > p.note,html.gdocked.lfx #gSheet .lboard ~ p.note{display:none!important}
+#gDock.lv50b .gmbar:not(.lv50one){row-gap:4px!important}
+#gDock.lv50b .gmbar:not(.lv50one) .gmp{min-height:32px!important;padding-top:2px!important;padding-bottom:2px!important;font-size:14px}
+#gDock.lv50d > .lv32{display:none!important}
+
+/* 9.50 telefono in orizzontale: pista e nomi sulla stessa riga, niente riga delle statistiche quando manca spazio */
+html.lfxPL #gDock .gmbar > .lv50top{margin:0;flex:0 1 auto;min-width:0}
+html.lfxPL #gDock .gmbar > .lv50top .lv30lane,html.lfxPL #gDock .gmbar > .lv50top > .lv41mode{min-height:30px!important;padding-top:0!important;padding-bottom:0!important}
+html.lfxPL #gDock .gmbar > .lv50top .lv30lane b{font-size:22px!important}
+html.lfxPL #gDock .gmbar > .lv50top .lv30lane .lg{display:none}html.lfxPL #gDock .gmbar > .lv50top .lv30lane .sh{display:inline}
+html.lfxPL #gDock.lv50c > .lv26stat{display:none!important}
+html.lfxPL #gDock.lv50c > .lv32{display:none!important}
+/* 9.53 di chi è il turno, con la pista */
+#gDock .lv53turn{flex:0 0 auto;margin:0 8px 4px;padding:3px 10px;border-radius:12px;background:#ffd23f;color:#111;text-align:center;font:800 clamp(14px,4.2vw,18px)/1.25 var(--f-ui,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gDock .lv53turn b{font-weight:900}#gDock .lv53turn span b{font-size:1.15em}
+#gDock.lv50c .lv53turn{padding:1px 8px;font-size:14px;margin-bottom:3px}
+html.lvsun #gDock .lv53turn{background:#000!important;color:#fff!important}
+html.lvsun #gDock .lv53turn *{color:#fff!important}
 @media (prefers-reduced-motion:reduce){#fxBig.go,.lanehero.hit .lhtxt{animation-duration:.01s}.hcard:hover .hic.hsvg svg{animation:none}}
 
 @media (max-width:560px){.hdrbtns{flex-wrap:nowrap;gap:5px}.hdrbtns .mini{padding-inline:9px;font-size:13.5px;white-space:nowrap;min-width:0}}
@@ -3842,7 +3951,7 @@ html.gfocus .gqmodes{display:none}
   <header>
     <div class="mustinst" id="mustInst" hidden role="status"><span class="mi-ico" aria-hidden="true">📲</span><strong id="miTitle">Installa l’app sul telefono: ci vuole un minuto</strong><p id="miText">Così si apre dall’icona come le altre app, funziona anche senza internet e il telefono tiene al sicuro i tuoi dati (borsa, diario, partite).</p><div class="mi-go"><button type="button" class="btn" id="miGo">📲 Installa adesso · 1 minuto</button><button type="button" class="mini mi-later" id="miLater">Più tardi</button></div></div>
     <div class="toprow">
-      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.48</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
+      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.53</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
       <div class="hdrbtns"><button type="button" class="mini helpbtn" id="helpBtn" title="Aiuto: guida rapida, istruzioni, testo più grande">💬 Aiuto</button><button type="button" class="mini bellbtn" id="bellBtn" hidden aria-expanded="false" title="Avvisi">🔔 <b id="bellN" data-noi18n></b></button><button type="button" class="mini modebtn" id="modeBtn" aria-live="polite"></button><button type="button" class="mini menubtn" id="menuBtn" aria-expanded="false" aria-controls="hdrMenu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button></div>
       <div class="tools hdrmenu" id="hdrMenu" role="menu" aria-label="Menu">
       <div class="hmhead"><strong>☰ Menu</strong><button type="button" class="mini" id="menuClose">✕</button></div>
@@ -4447,7 +4556,7 @@ html.gfocus .gqmodes{display:none}
     </div>
   </section>
   <footer class="legal">
-    <strong>Coach Play Up</strong> <span data-appver>v9.48</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
+    <strong>Coach Play Up</strong> <span data-appver>v9.53</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
     <p>È vietato copiare, modificare, distribuire o usare questa applicazione, in tutto o in parte, senza il consenso scritto dell’autore. Per richieste contatta Croby.</p>
     <p class="small">I testi dei regolamenti appartengono a FISBB. Componenti di terze parti usati con le loro licenze: MoveNet e TensorFlow.js (Google, Apache 2.0), jsPDF (MIT), PDF.js (Mozilla, Apache 2.0).</p>
   </footer>
@@ -8335,7 +8444,7 @@ Associazioni Sportive di Centro: si gioca con le palle del centro e olio massimo
 Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, oltre 121), gare con o senza rampa, gare unificate con partner.
 </script>
 
-<script>window.__I18NV="3e159c8b";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=3e159c8b"><\/script>');})();</script>
+<script>window.__I18NV="1ba0eef9";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=1ba0eef9"><\/script>');})();</script>
 <script>
 /* 8.94 pezzi mancanti sui browser vecchi (scritto in JavaScript vecchio apposta) */
 (function(){
@@ -8416,7 +8525,7 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
       x.onload = function(){ try { if (x.status === 200 && JSON.parse(x.responseText).ok) localStorage.setItem(BQ, JSON.stringify(bq().slice(Q.length))); } catch (e){} };
       x.send(JSON.stringify({a: 'bootLog', list: Q, codice: c})); } catch (e){} }
   window.__bootLog = function(tipo, why, ms){ try { var Q = bq(), app = false; try { app = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e){}
-    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.48', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
+    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.53', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
   // la volta prima l'app si era aperta ma non era mai arrivata pronta?
   var nav0 = (window.performance && performance.timing && performance.timing.navigationStart) || T0, prev = 0, hb = 0;
   try { prev = +localStorage.getItem('bootPend') || 0; hb = +localStorage.getItem('bootBeat') || 0; localStorage.setItem('bootPend', String(Date.now())); localStorage.removeItem('bootBeat'); } catch (e){}
@@ -8428,4 +8537,4 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
   var _show = show; show = function(kind){ var was = shown; _show(kind); if (!was && shown) window.__bootLog(kind === 'old' ? 'vecchio' : 'aiuto', why || (kind === 'old' ? 'browser troppo vecchio' : 'più di 25 secondi'), Date.now() - nav0); };
 })();
 </script>
-<script src="app.js?v=d32d1f2d"></script>
+<script src="app.js?v=7010b1b7"></script>
