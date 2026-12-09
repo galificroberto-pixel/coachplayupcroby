@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.56';
-const SRV_BUILD = '9.56-1b19baa4';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.57';
+const SRV_BUILD = '9.57-b3773e77';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -237,6 +237,13 @@ export default async (req, context) => {
       // Resta un solo dispositivo attivo per codice (un codice prestato non funziona in due); al massimo 3 spostamenti in 30 giorni.
       if (usi.length && !gemello && mine.length){
         const SP = (c.sposta || []).filter(t => now - t < 30 * 864e5); if (SP.length >= 3) return fail('troppi spostamenti: chiedi a Croby');
+        // 9.56 stessa persona con due dispositivi diversi (es. PC a casa e telefono in pista): il codice rimbalzava dall'uno all'altro e chiedeva sempre di nuovo il codice.
+        // Se il codice era già stato spostato negli ultimi 30 giorni e il nuovo dispositivo è di un altro tipo (PC ↔ telefono, Android ↔ iPhone), si permettono 2 dispositivi: restano attivi tutti e due.
+        { const kind = x => /Windows|Macintosh|Linux x86|CrOS/.test(x || '') && !/Android|iPhone|iPad|Mobile/.test(x || '') ? 'pc' : /iPhone|iPad|iPod/.test(x || '') ? 'ios' : /Android/.test(x || '') ? 'and' : 'altro';
+          const other = mine.length === 1 && (c.max || 1) === 1 && SP.length >= 1 && kind(uaNow) !== kind(mine[0].ua) && !mine[0].bloccato;
+          if (other){ c.max = 2; c.auto2 = now; const fino0 = mine[0].fino || null, d2 = 'dev-' + rnd(10); usi.push(now); c.usi = usi;
+            st.dispositivi[d2] = {id: d2, nome: c.nome || mine[0].nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st);
+            return out({ok: true, nome: c.nome || '', fino: fino0, rinnovo: false, altro: true, allenatore: !!c.allenatore}, 200, setCookie(await sign({d: d2, r: 'u', n: c.nome || '', i: now, f: fino0}, admin))); } }
         const vis = {}; try { const s2 = await store(); for (const x of mine) vis[x.id] = (await s2.get('visto/' + x.id, {type: 'json'}).catch(() => null))?.t || x.app || x.at || 0; } catch {}
         const tg = mine.slice().sort((a, b) => (vis[a.id] || 0) - (vis[b.id] || 0))[0];
         if (tg.bloccato) return fail('codice non valido');
