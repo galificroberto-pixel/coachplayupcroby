@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.57';
-const SRV_BUILD = '9.57-b3773e77';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.60';
+const SRV_BUILD = '9.60-61bd2b8d';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -160,7 +160,7 @@ export default async (req, context) => {
     // 🐞 errori dai telefoni: uno per tipo (stesso messaggio + punto + versione), con il conteggio e chi l'ha avuto
     // 9.04 🚦 problemi di apertura: chi non riesce ad aprire l'app (troppo vecchio, lento, bloccato, codice richiesto di nuovo)
     if (a === 'bootLog'){
-      const L = (Array.isArray(body.list) ? body.list : []).slice(0, 10).filter(e => /^(vecchio|lento|bloccato|aiuto|codice|codiceKo)$/.test(e?.tipo || '')); if (!L.length) return out({ok: true, n: 0});
+      const L = (Array.isArray(body.list) ? body.list : []).slice(0, 10).filter(e => /^(vecchio|lento|bloccato|aiuto|codice|codiceKo|risolto|altroDisp|serveCroby)$/.test(e?.tipo || '')); if (!L.length) return out({ok: true, n: 0});
       const s = await store(), ua = short(req.headers.get('user-agent')), now = Date.now(); let chi = '', codice = '';
       try { const st0 = await load(); if (me && me.r !== 'a'){ const d = st0.dispositivi[me.d]; chi = d?.nome || me.n || ''; codice = d?.codice || ''; } else if (me?.r === 'a') chi = 'Croby';
         if (!chi && body.codice){ const c = st0.codici[normCode(body.codice)]; if (c){ chi = c.nome || ''; codice = normCode(body.codice); } } } catch {}
@@ -203,6 +203,32 @@ export default async (req, context) => {
       const d = 'adm-' + rnd(10); st.dispositivi[d] = {id: d, nome: 'Croby (proprietario)', admin: true, at: now, ua: short(req.headers.get('user-agent'))}; await save(st);
       return out({ok: true, admin: true}, 200, setCookie(await sign({d, r: 'a', n: 'Croby', i: now}, admin)));
     }
+    // 9.60 📱 avviso a Croby: ogni volta che un codice finisce su un altro dispositivo compare in “Problemi di apertura”
+    const logDisp = async (code, c, uaNow, tipo, why) => { try { const s2 = await store(), B = (await s2.get('bootlog', {type: 'json'}).catch(() => null)) || {list: []}, ua = short(uaNow);
+        const dev = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'PC' : '?';
+        const os = ((ua.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0]).replace('Edg/', 'Edge ').replace('/', ' ');
+        const k = code + '|' + dev + '|' + os; let x = B.list.find(y => y.k === k); if (!x){ x = {k, chi: c.nome || '', codice: code.slice(0, 4) + '-' + code.slice(4), dev, os, first: now, n: {}}; B.list.push(x); }
+        x.n[tipo] = (x.n[tipo] || 0) + 1; x.ultimo = {tipo, why: String(why).slice(0, 170), ms: 0, t: now}; x.last = now; x.letto = false;
+        B.list = B.list.sort((a, b) => b.last - a.last).slice(0, 150); await s2.setJSON('bootlog', B); } catch {} };
+    // 9.60 🛠️ codice chiesto di nuovo (spostato, troppi spostamenti, già usato): si sistema da solo al massimo 2 volte per codice, poi ci pensa Croby.
+    // L'accesso scaduto NON si rinnova da solo, non si creano codici nuovi, e i codici bloccati o tolti da Croby restano spenti. Ogni volta Croby riceve l'avviso.
+    if (a === 'auto'){
+      const code = normCode(body.codice), c = st.codici[code], uaNow = req.headers.get('user-agent') || '';
+      if (!c || c.revocato || c.bloccato) return fail('codice non valido');
+      const mine = Object.values(st.dispositivi).filter(x => x.codice === code && !x.admin);
+      const fino = mine.length ? Math.max(0, ...mine.map(x => x.fino || 0)) || null : null;
+      if (fino && now > fino) return out({ok: false, error: 'accesso scaduto: chiedi a Croby'}, 403);
+      if ((c.autoFix || []).length >= 2 || mine.length >= 3){ await logDisp(code, c, uaNow, 'serveCroby', 'il codice è stato chiesto di nuovo su un altro dispositivo, ma si è già sistemato da solo 2 volte: decidi tu (📱×2 per permetterlo, oppure blocca il codice)'); return out({ok: false, error: 'troppi spostamenti: chiedi a Croby'}, 429); }
+      c.autoFix = [...(c.autoFix || []), now];
+      let d = me && me.r !== 'a' && st.dispositivi[me.d]?.codice === code && (st.dispositivi[me.d].g || 0) === (me.g || 0) && !st.dispositivi[me.d].bloccato ? st.dispositivi[me.d] : null, fatto;
+      if (d) fatto = 'rimesso sullo stesso dispositivo';
+      else { c.usi = [...(c.usi || []), now]; c.max = Math.max(c.max || 1, mine.length + 1); fatto = 'aggiunto questo dispositivo: ora il codice vale su ' + c.max + ' dispositivi';
+        const id = 'dev-' + rnd(10); d = st.dispositivi[id] = {id, nome: c.nome || '', codice: code, at: now, fino, ua: short(uaNow), allenatore: !!c.allenatore, auto: now}; }
+      await save(st);
+      const why = ({spostata: 'codice spostato su un altro dispositivo'})[body.why] || String(body.why || 'codice chiesto di nuovo').slice(0, 60);
+      await logDisp(code, c, uaNow, 'altroDisp', why + ' → sistemato da solo (' + c.autoFix.length + 'ª volta su 2): ' + fatto);
+      return out({ok: true, nome: d.nome || c.nome || '', fino: d.fino || null, auto: true, allenatore: !!(d.allenatore || c.allenatore)}, 200, setCookie(await sign({d: d.id, r: 'u', n: d.nome || c.nome || '', i: now, f: d.fino || null, g: d.g || 0}, admin)));
+    }
     if (a === 'attiva'){
       if (tooMany) return out({ok: false, error: 'troppi tentativi: riprova fra 15 minuti'}, 429);
       const code = normCode(body.codice), c = st.codici[code];
@@ -228,7 +254,7 @@ export default async (req, context) => {
         if (tw){ tw.appTw = now; tw.app = now; await save(st);
           return out({ok: true, nome: tw.nome || c.nome || '', fino: tw.fino || null, rinnovo: false, ios: true, allenatore: !!(tw.allenatore || c.allenatore)}, 200, setCookie(await sign({d: tw.id, r: 'u', n: tw.nome || c.nome || '', i: now, f: tw.fino || null, g: tw.g || 0}, admin))); } }
       if (extra){ const fino0 = Math.max(0, ...mine.map(x => x.fino || 0)) || null, d2 = 'dev-' + rnd(10); usi.push(now); c.usi = usi;
-        st.dispositivi[d2] = {id: d2, nome: c.nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st);
+        st.dispositivi[d2] = {id: d2, nome: c.nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st); await logDisp(code, c, uaNow, 'altroDisp', 'codice messo su un altro dispositivo (permessi ' + (c.max || 1) + ')');
         return out({ok: true, nome: c.nome || '', fino: fino0, rinnovo: false, altro: true, allenatore: !!c.allenatore}, 200, setCookie(await sign({d: d2, r: 'u', n: c.nome || '', i: now, f: fino0}, admin))); }
       // 8.96 stesso browser che rimette il suo codice: nessun problema
       if (usi.length && me && me.r !== 'a' && st.dispositivi[me.d]?.codice === code && (st.dispositivi[me.d].g || 0) === (me.g || 0)){ const d0 = st.dispositivi[me.d];
@@ -242,12 +268,12 @@ export default async (req, context) => {
         { const kind = x => /Windows|Macintosh|Linux x86|CrOS/.test(x || '') && !/Android|iPhone|iPad|Mobile/.test(x || '') ? 'pc' : /iPhone|iPad|iPod/.test(x || '') ? 'ios' : /Android/.test(x || '') ? 'and' : 'altro';
           const other = mine.length === 1 && (c.max || 1) === 1 && SP.length >= 1 && kind(uaNow) !== kind(mine[0].ua) && !mine[0].bloccato;
           if (other){ c.max = 2; c.auto2 = now; const fino0 = mine[0].fino || null, d2 = 'dev-' + rnd(10); usi.push(now); c.usi = usi;
-            st.dispositivi[d2] = {id: d2, nome: c.nome || mine[0].nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st);
+            st.dispositivi[d2] = {id: d2, nome: c.nome || mine[0].nome || '', codice: code, at: now, fino: fino0, ua: short(uaNow), allenatore: !!c.allenatore}; await save(st); await logDisp(code, c, uaNow, 'altroDisp', 'codice usato su telefono e PC: ora vale su 2 dispositivi');
             return out({ok: true, nome: c.nome || '', fino: fino0, rinnovo: false, altro: true, allenatore: !!c.allenatore}, 200, setCookie(await sign({d: d2, r: 'u', n: c.nome || '', i: now, f: fino0}, admin))); } }
         const vis = {}; try { const s2 = await store(); for (const x of mine) vis[x.id] = (await s2.get('visto/' + x.id, {type: 'json'}).catch(() => null))?.t || x.app || x.at || 0; } catch {}
         const tg = mine.slice().sort((a, b) => (vis[a.id] || 0) - (vis[b.id] || 0))[0];
         if (tg.bloccato) return fail('codice non valido');
-        SP.push(now); c.sposta = SP; tg.g = (tg.g || 0) + 1; tg.spostato = now; tg.spostamenti = (tg.spostamenti || 0) + 1; tg.ua = short(uaNow); await save(st);
+        SP.push(now); c.sposta = SP; tg.g = (tg.g || 0) + 1; tg.spostato = now; tg.spostamenti = (tg.spostamenti || 0) + 1; tg.ua = short(uaNow); await save(st); await logDisp(code, c, uaNow, 'altroDisp', 'codice spostato su questo dispositivo: quello di prima si è spento');
         return out({ok: true, nome: tg.nome || c.nome || '', fino: tg.fino || null, rinnovo: false, spostata: true, allenatore: !!(tg.allenatore || c.allenatore)}, 200, setCookie(await sign({d: tg.id, r: 'u', n: tg.nome || c.nome || '', i: now, f: tg.fino || null, g: tg.g}, admin))); }
       if (usi.length && !gemello) return fail('codice già usato: ogni codice vale una volta sola');
       usi.push(now); c.usi = usi;
@@ -562,7 +588,8 @@ export default async (req, context) => {
     // 📱 quanti dispositivi può attivare questo codice (1, 2 o 3)
     if (a === 'limite'){
       const c = st.codici[normCode(body.codice)]; if (!c) return out({ok: false, error: 'codice non trovato'}, 404);
-      c.max = Math.min(3, Math.max(1, parseInt(body.max, 10) || 1)); await save(st); return out({ok: true, max: c.max});
+      if (body.piu){ c.max = Math.min(6, Math.max(c.max || 1, Object.values(st.dispositivi).filter(x => x.codice === normCode(body.codice) && !x.admin).length) + 1); c.autoFix = []; } else c.max = Math.min(3, Math.max(1, parseInt(body.max, 10) || 1));
+      await save(st); return out({ok: true, max: c.max});
     }
     // 🗑 8.31: “Tieni” = questo giocatore non si cancella da solo dopo 12 mesi
     if (a === 'tieni'){

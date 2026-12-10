@@ -1,4 +1,4 @@
-const CACHE = 'coach-play-up-v9.57-b3773e77';
+const CACHE = 'coach-play-up-v9.60-61bd2b8d';
 const FILES = [
     "./",
     "./icons/android-maskable-192.png",

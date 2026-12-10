@@ -104,6 +104,8 @@ paint();
     }
     catch (_e) { }
     paint();
+    if (/[?&]auto=1/.test(location.search))
+        setTimeout(() => location.replace('./'), 1200);
 })();
 </script>
 </body>

@@ -334,8 +334,24 @@ $('#go').onclick = async () => {
             else if (IS_AND && !SA && BIP)
                 andPrompt();
         }
-        else
+        else {
+            if (/troppi spostamenti|già usato/.test(j.error || '') && !/chiedi a Croby/.test(j.error || '')) {
+                try {
+                    const r = await post({ a: 'auto', codice: c, why: j.error, os: OSN() });
+                    if (r.ok) {
+                        try {
+                            localStorage.setItem('cpuCode', (r.codice || c).toUpperCase());
+                        }
+                        catch (e) { }
+                        say($('#msg'), FIXT(), true);
+                        setTimeout(() => location.replace('./'), 900);
+                        return;
+                    }
+                }
+                catch (e) { }
+            }
             say($('#msg'), errTxt(j.error || 'errore'));
+        }
     }
     catch (_a) {
         say($('#msg'), t('net'));
@@ -612,6 +628,39 @@ try {
 }
 catch (_e) { }
 const Q = new URLSearchParams(location.search);
+function OSN() { const ua = navigator.userAgent || ''; return ((ua.match(/Android \d+|OS \d+_\d+|Windows NT [\d.]+/) || [''])[0] + ' ' + ((ua.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0])).trim(); }
+function FIXT() { return L === 'en' ? '🛠️ Fixed automatically: opening the app…' : L === 'fil' ? '🛠️ Kusang naayos: binubuksan ang app…' : '🛠️ Sistemato da solo: apro l’app…'; }
+var AUTOFIX = false;
+(function () {
+    var mc = '';
+    try {
+        mc = localStorage.getItem('cpuCode') || '';
+    }
+    catch (e) { }
+    var why = Q.get('spostata') ? 'spostata' : '';
+    if (!mc || !why)
+        return;
+    try {
+        if (Date.now() - (+sessionStorage.getItem('cpuFix') || 0) < 60000)
+            return;
+        sessionStorage.setItem('cpuFix', String(Date.now()));
+    }
+    catch (e) { }
+    AUTOFIX = true;
+    post({ a: 'auto', codice: mc, why: why, os: OSN() }).then(function (j) {
+        if (j && j.ok) {
+            try {
+                if (j.codice)
+                    localStorage.setItem('cpuCode', j.codice);
+            }
+            catch (e) { }
+            say($('#msg'), FIXT(), true);
+            setTimeout(function () { location.replace('./'); }, 900);
+        }
+        else
+            AUTOFIX = false;
+    }).catch(function () { AUTOFIX = false; });
+})();
 function haveShow(j) {
     $('#sCode').hidden = true;
     $('#sIos').hidden = true;
@@ -641,16 +690,46 @@ try {
     if (mc && !$('#code').value && !Q.get('rinnova')) {
         $('#code').value = mc;
         say($('#msg'), t('myCode'), true);
-        try {
-            const x = new XMLHttpRequest();
-            x.open('POST', F);
-            x.setRequestHeader('content-type', 'application/json');
-            const k = KEYR();
-            if (k)
-                x.setRequestHeader('x-cpu-key', k);
-            x.send(JSON.stringify({ a: 'bootLog', codice: mc, list: [{ tipo: 'codice', why: Q.get('spostata') ? 'codice spostato su un altro dispositivo' : Q.get('scaduto') ? 'accesso scaduto' : 'il codice è stato rimesso in automatico', os: (navigator.userAgent.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0], ver: '' }] }));
-        }
-        catch (e) { }
+        var bootSend = function () {
+            try {
+                const x = new XMLHttpRequest();
+                x.open('POST', F);
+                x.setRequestHeader('content-type', 'application/json');
+                const k = KEYR();
+                if (k)
+                    x.setRequestHeader('x-cpu-key', k);
+                x.send(JSON.stringify({ a: 'bootLog', codice: mc, list: [{ tipo: 'codice', why: Q.get('spostata') ? 'codice spostato su un altro dispositivo' : Q.get('scaduto') ? 'accesso scaduto' : 'il codice è stato rimesso in automatico', os: (navigator.userAgent.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0], ver: '' }] }));
+            }
+            catch (e) { }
+        };
+        if (Q.get('spostata') || Q.get('scaduto'))
+            setTimeout(function () {
+                if (!AUTOFIX)
+                    bootSend();
+            }, 4000);
+        else
+            setTimeout(function () {
+                if (document.visibilityState !== 'hidden') {
+                    var w = 'il codice non si è rimesso da solo';
+                    try {
+                        bootSend.w = w;
+                    }
+                    catch (e) { }
+                    bootSendW();
+                }
+            }, 12000);
+        var bootSendW = function () {
+            try {
+                const x = new XMLHttpRequest();
+                x.open('POST', F);
+                x.setRequestHeader('content-type', 'application/json');
+                const k = KEYR();
+                if (k)
+                    x.setRequestHeader('x-cpu-key', k);
+                x.send(JSON.stringify({ a: 'bootLog', codice: mc, list: [{ tipo: 'codice', why: 'il codice non si è rimesso da solo (è rimasta la pagina del codice)', os: (navigator.userAgent.match(/Edg\/\d+|SamsungBrowser\/\d+|Firefox\/\d+|Chrome\/\d+|Version\/\d+/) || [''])[0], ver: '' }] }));
+            }
+            catch (e) { }
+        };
         if (!Q.get('spostata') && !Q.get('scaduto') && Date.now() - (+sessionStorage.getItem('cpuAuto') || 0) > 30000) {
             setTimeout(() => {
                 const g = $('#go');
