@@ -112,8 +112,8 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.60';
-const SRV_BUILD = '9.60-61bd2b8d';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.61';
+const SRV_BUILD = '9.61-afedc0b6';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -217,8 +217,8 @@ export default async (req, context) => {
       if (!c || c.revocato || c.bloccato) return fail('codice non valido');
       const mine = Object.values(st.dispositivi).filter(x => x.codice === code && !x.admin);
       const fino = mine.length ? Math.max(0, ...mine.map(x => x.fino || 0)) || null : null;
-      if (fino && now > fino) return out({ok: false, error: 'accesso scaduto: chiedi a Croby'}, 403);
-      if ((c.autoFix || []).length >= 2 || mine.length >= 3){ await logDisp(code, c, uaNow, 'serveCroby', 'il codice è stato chiesto di nuovo su un altro dispositivo, ma si è già sistemato da solo 2 volte: decidi tu (📱×2 per permetterlo, oppure blocca il codice)'); return out({ok: false, error: 'troppi spostamenti: chiedi a Croby'}, 429); }
+      if (fino && now > fino){ await logDisp(code, c, uaNow, 'serveCroby', 'accesso scaduto il ' + new Date(fino).toLocaleDateString('it-IT') + ': non si rinnova da solo, decidi tu (dagli un codice nuovo)'); return out({ok: false, error: 'accesso scaduto: chiedi a Croby'}, 403); }
+      if ((c.autoFix || []).length >= 2 || mine.length >= 3){ await logDisp(code, c, uaNow, 'serveCroby', 'il codice è stato chiesto di nuovo su un altro dispositivo, ma si è già sistemato da solo 2 volte: decidi tu (📱+1 per permetterlo, oppure blocca il codice)'); return out({ok: false, error: 'troppi spostamenti: chiedi a Croby'}, 429); }
       c.autoFix = [...(c.autoFix || []), now];
       let d = me && me.r !== 'a' && st.dispositivi[me.d]?.codice === code && (st.dispositivi[me.d].g || 0) === (me.g || 0) && !st.dispositivi[me.d].bloccato ? st.dispositivi[me.d] : null, fatto;
       if (d) fatto = 'rimesso sullo stesso dispositivo';

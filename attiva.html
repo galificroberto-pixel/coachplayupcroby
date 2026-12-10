@@ -637,7 +637,7 @@ var AUTOFIX = false;
         mc = localStorage.getItem('cpuCode') || '';
     }
     catch (e) { }
-    var why = Q.get('spostata') ? 'spostata' : '';
+    var why = Q.get('spostata') ? 'spostata' : Q.get('scaduto') ? 'scaduto' : '';
     if (!mc || !why)
         return;
     try {
@@ -657,8 +657,12 @@ var AUTOFIX = false;
             say($('#msg'), FIXT(), true);
             setTimeout(function () { location.replace('./'); }, 900);
         }
-        else
+        else {
             AUTOFIX = false;
+            var e = (j && j.error) || '', m = /scaduto/.test(e) ? (L === 'en' ? '⏰ Your access has expired: Croby has been notified. Ask him for a new code.' : L === 'fil' ? '⏰ Nag-expire na ang access mo: naabisuhan na si Croby. Humingi sa kanya ng bagong code.' : '⏰ Il tuo accesso è scaduto: Croby ha ricevuto l’avviso. Chiedigli un codice nuovo.')
+                : /troppi/.test(e) ? (L === 'en' ? '📱 Your code has already been moved to other devices: Croby has been notified and will decide. Write to him.' : L === 'fil' ? '📱 Nailipat na ang code mo sa ibang mga device: naabisuhan na si Croby at siya ang magpapasya. Sumulat sa kanya.' : '📱 Il tuo codice è già stato spostato su altri dispositivi: Croby ha ricevuto l’avviso e decide lui. Scrivigli.') : '';
+            if (m) say($('#msg'), m);
+        }
     }).catch(function () { AUTOFIX = false; });
 })();
 function haveShow(j) {

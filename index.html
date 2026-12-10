@@ -18,7 +18,7 @@
 /* 🐞 sentinella degli errori: scritta in JavaScript “vecchio” apposta, così funziona anche se il resto dell'app non parte
    (es. telefoni vecchi). Raccoglie gli errori, li tiene in memoria e li manda a Croby quando c'è internet. */
 (function(){
-  var V = '9.60', K = 'errQ', seen = {}, t = null;
+  var V = '9.61', K = 'errQ', seen = {}, t = null;
   var ON = (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent/.test(location.hostname);
   function q(){ try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e){ return []; } }
   function osInfo(){ var ua = navigator.userAgent || '', m = ua.match(/OS (\d+)_(\d+)/), o = ''; if (m) o = 'iOS ' + m[1] + '.' + m[2]; else { m = ua.match(/Android (\d+(\.\d+)?)/); if (m) o = 'Android ' + m[1]; } m = ua.match(/Chrome\/(\d+)/); if (m) o += ' Chrome ' + m[1]; return o; }
@@ -3980,7 +3980,7 @@ html.gfocus .gqmodes{display:none}
   <header>
     <div class="mustinst" id="mustInst" hidden role="status"><span class="mi-ico" aria-hidden="true">📲</span><strong id="miTitle">Installa l’app sul telefono: ci vuole un minuto</strong><p id="miText">Così si apre dall’icona come le altre app, funziona anche senza internet e il telefono tiene al sicuro i tuoi dati (borsa, diario, partite).</p><div class="mi-go"><button type="button" class="btn" id="miGo">📲 Installa adesso · 1 minuto</button><button type="button" class="mini mi-later" id="miLater">Più tardi</button></div></div>
     <div class="toprow">
-      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.60</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
+      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.61</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
       <div class="hdrbtns"><button type="button" class="mini helpbtn" id="helpBtn" title="Aiuto: guida rapida, istruzioni, testo più grande">💬 Aiuto</button><button type="button" class="mini bellbtn" id="bellBtn" hidden aria-expanded="false" title="Avvisi">🔔 <b id="bellN" data-noi18n></b></button><button type="button" class="mini modebtn" id="modeBtn" aria-live="polite"></button><button type="button" class="mini menubtn" id="menuBtn" aria-expanded="false" aria-controls="hdrMenu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button></div>
       <div class="tools hdrmenu" id="hdrMenu" role="menu" aria-label="Menu">
       <div class="hmhead"><strong>☰ Menu</strong><button type="button" class="mini" id="menuClose">✕</button></div>
@@ -4585,7 +4585,7 @@ html.gfocus .gqmodes{display:none}
     </div>
   </section>
   <footer class="legal">
-    <strong>Coach Play Up</strong> <span data-appver>v9.60</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
+    <strong>Coach Play Up</strong> <span data-appver>v9.61</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
     <p>È vietato copiare, modificare, distribuire o usare questa applicazione, in tutto o in parte, senza il consenso scritto dell’autore. Per richieste contatta Croby.</p>
     <p class="small">I testi dei regolamenti appartengono a FISBB. Componenti di terze parti usati con le loro licenze: MoveNet e TensorFlow.js (Google, Apache 2.0), jsPDF (MIT), PDF.js (Mozilla, Apache 2.0).</p>
   </footer>
@@ -8473,7 +8473,7 @@ Associazioni Sportive di Centro: si gioca con le palle del centro e olio massimo
 Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, oltre 121), gare con o senza rampa, gare unificate con partner.
 </script>
 
-<script>window.__I18NV="45af3f7e";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=e65d0da4"><\/script>');})();</script>
+<script>window.__I18NV="45af3f7e";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=a54fe702"><\/script>');})();</script>
 <script>
 /* 8.94 pezzi mancanti sui browser vecchi (scritto in JavaScript vecchio apposta) */
 (function(){
@@ -8554,7 +8554,7 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
       x.onload = function(){ try { if (x.status === 200 && JSON.parse(x.responseText).ok) localStorage.setItem(BQ, JSON.stringify(bq().slice(Q.length))); } catch (e){} };
       x.send(JSON.stringify({a: 'bootLog', list: Q, codice: c})); } catch (e){} }
   window.__bootLog = function(tipo, why, ms){ try { var Q = bq(), app = false; try { app = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e){}
-    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.60', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
+    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.61', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
   // la volta prima l'app si era aperta ma non era mai arrivata pronta?
   var nav0 = (window.performance && performance.timing && performance.timing.navigationStart) || T0, prev = 0, hb = 0;
   try { prev = +localStorage.getItem('bootPend') || 0; hb = +localStorage.getItem('bootBeat') || 0; localStorage.setItem('bootPend', String(Date.now())); localStorage.removeItem('bootBeat'); } catch (e){}
@@ -8566,19 +8566,39 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
     try { s += ' · ' + document.readyState + (navigator.serviceWorker && navigator.serviceWorker.controller ? ' · offline pronto' : ' · senza offline') + (navigator.onLine === false ? ' · senza internet' : ''); } catch (e){} if (lastErr) s += ' · errore: ' + lastErr; return s; }
   // 9.59 se non parte si sistema da sola: 1° riavvia la pagina, 2° rifà la memoria offline (i dati restano), solo dopo compare l'aiuto. Croby lo vede in “Problemi di apertura”.
   // Se il file principale sta ancora lavorando (telefono lento) aspetta di più prima di intervenire.
-  function fix(){ if (window.__appReady || document.hidden) return; try { localStorage.removeItem('bootPend'); localStorage.removeItem('bootBeat'); localStorage.removeItem('bootStage'); } catch (e){} var n = 0; try { n = +sessionStorage.getItem('bootFix') || 0; } catch (e){}
+  // 9.61 prima di riavviare chiede al server se il codice è a posto: se il telefono ha perso la chiave va subito alla pagina del codice (che la rimette da sola)
+  function lockPeek(cb){ var done = false, fin = function(v){ if (!done){ done = true; cb(v); } }; setTimeout(function(){ fin(null); }, 5000);
+    try { var x = new XMLHttpRequest(), k = ''; try { k = localStorage.getItem('cpuKeyRaw') || ''; } catch (e){} x.open('GET', '/.netlify/functions/chiave?a=stato&_=' + Date.now()); if (k) x.setRequestHeader('x-cpu-key', k);
+      x.onload = function(){ var j = null; try { j = JSON.parse(x.responseText); } catch (e){} fin(j); }; x.onerror = function(){ fin(null); }; x.send(); } catch (e){ fin(null); } }
+  function fix(){ if (window.__appReady) return; if (document.hidden){ setTimeout(fix, 5000); return; }
+    if (!fix.peeked && ON && navigator.onLine !== false){ fix.peeked = true; lockPeek(function(j){ if (window.__appReady) return;
+        if (j && j.lucchetto && !j.attivo && !j.admin){ window.__bootLog('risolto', 'non partiva: il telefono aveva perso la chiave → mandato alla pagina del codice'); try { localStorage.removeItem('bootPend'); localStorage.removeItem('bootBeat'); } catch (e){}
+          setTimeout(function(){ location.replace(j.scaduto ? '/attiva.html?scaduto=1' : j.spostato ? '/attiva.html?spostata=1' : '/attiva.html'); }, 300); return; }
+        fix(); }); return; }
+    try { localStorage.removeItem('bootPend'); localStorage.removeItem('bootBeat'); localStorage.removeItem('bootStage'); } catch (e){} var n = 0; try { n = +sessionStorage.getItem('bootFix') || 0; } catch (e){}
     if (n === 0){ try { sessionStorage.setItem('bootFix', '1'); } catch (e){} window.__bootLog('risolto', 'non partiva (' + stage() + ') → riavviata da sola'); setTimeout(function(){ location.reload(); }, 300); return; }
     if (n === 1 && navigator.onLine !== false && ON){ try { sessionStorage.setItem('bootFix', '2'); } catch (e){} window.__bootLog('risolto', 'ancora ferma (' + stage() + ') → riparata da sola: memoria offline rifatta, dati salvi'); setTimeout(function(){ location.replace('ripara.html?auto=1'); }, 300); return; }
     chk('slow'); }
-  setTimeout(function(){ if (window.__appStart && !window.__appJsErr && !lastErr) setTimeout(fix, 25000); else fix(); }, 20000);
+  // 9.61 telefoni vecchi e internet lento: se il file sta ancora arrivando o il telefono lo sta ancora leggendo non si interrompe niente (si aspetta fino a 75 secondi);
+  // si interviene subito (dopo 20 s) solo se c'è un errore vero o se manca internet senza memoria offline.
+  function watch(){ if (window.__appReady) return; var el = Date.now() - nav0, sw = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    var rotto = window.__appJsErr || lastErr || (navigator.onLine === false && !sw);
+    // se la pagina sta ancora scaricando o leggendo il file principale (internet lento, telefono vecchio) non la si interrompe: si aspetta fino a 3 minuti
+    var scarica = document.readyState === 'loading' && navigator.onLine !== false && !rotto;
+    if (!document.hidden && ((rotto && el >= 20000) || (!scarica && el >= 75000) || el >= 300000)) return fix();
+    if (scarica && el >= 25000 && !watch.slowNote){ watch.slowNote = 1; try { var d = document.createElement('div'); d.id = 'bootSlow'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483646;padding:12px 14px;border-radius:14px;background:#14324a;color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+      var L = 'it'; try { L = JSON.parse(localStorage.getItem('lang') || '"it"') || 'it'; } catch (e){} d.textContent = L === 'en' ? '⏳ Slow connection: the app is still loading, wait a moment…' : L === 'fil' ? '⏳ Mabagal ang koneksyon: naglo-load pa ang app, sandali lang…' : '⏳ Internet lento: l’app sta ancora arrivando, aspetta un momento…';
+      (document.body || document.documentElement).appendChild(d); } catch (e){} }
+    setTimeout(watch, 3000); }
+  setTimeout(watch, 20000);
   // 9.56 il tempo vero di apertura: si prende quando l'app è pronta (non quando il controllo se ne accorge) e non conta se la finestra era nascosta o ridotta a icona
   var hid0 = document.hidden; try { document.addEventListener('visibilitychange', function(){ if (document.hidden) hid0 = true; }); } catch (e){}
   try { var _ar = window.__appReady; Object.defineProperty(window, '__appReady', {configurable: true, get: function(){ return _ar; }, set: function(v){ _ar = v; if (v && !window.__appReadyT) window.__appReadyT = Date.now(); }}); } catch (e){}
-  var beat = setInterval(function(){ try { if (window.__appReady){ clearInterval(beat); localStorage.removeItem('bootPend'); localStorage.removeItem('bootBeat'); localStorage.removeItem('bootStage'); try { sessionStorage.removeItem('bootFix'); } catch (e){} var ms = (window.__appReadyT || Date.now()) - nav0;
+  var beat = setInterval(function(){ try { if (window.__appReady){ clearInterval(beat); localStorage.removeItem('bootPend'); localStorage.removeItem('bootBeat'); localStorage.removeItem('bootStage'); try { var bsl = document.getElementById('bootSlow'); if (bsl) bsl.parentNode.removeChild(bsl); } catch (e){} try { sessionStorage.removeItem('bootFix'); } catch (e){} var ms = (window.__appReadyT || Date.now()) - nav0;
         if (ms > 9000 && !hid0){ var d = new Date().toDateString(); if (localStorage.getItem('bootSlowDay') !== d){ localStorage.setItem('bootSlowDay', d); window.__bootLog('lento', 'pronta dopo ' + Math.round(ms / 100) / 10 + ' s', ms); } }
         setTimeout(bsend, 4000); return; }
       localStorage.setItem('bootBeat', String(Date.now())); localStorage.setItem('bootStage', stage()); } catch (e){} }, 2000);
   var _show = show; show = function(kind){ var was = shown; _show(kind); if (!was && shown) window.__bootLog(kind === 'old' ? 'vecchio' : 'aiuto', why || (kind === 'old' ? 'browser troppo vecchio' : 'non partita dopo 20 secondi'), Date.now() - nav0); };
 })();
 </script>
-<script src="app.js?v=c398467c" onerror="window.__appJsErr=1"></script>
+<script src="app.js?v=041a2c0c" onerror="window.__appJsErr=1"></script>
