@@ -375,7 +375,7 @@ $('#toAdmin').onclick = () => {
     $('#sAdmin').hidden = false;
     $('#pw').focus();
 };
-$('#toCode').onclick = () => location.reload();
+$('#toCode').onclick = () => new URLSearchParams(location.search).get('proprietario') ? location.replace('./') : location.reload();
 {
     const own = () => {
         const b = $('#toAdmin');
@@ -764,6 +764,10 @@ fetch(F + '?a=stato&_=' + Date.now(), { cache: 'no-store', credentials: 'same-or
         return;
     }
     const qc = (Q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), myc = (j.codice || '').replace(/[^A-Z0-9]/g, '');
+    if (Q.get('proprietario') && !j.admin) {
+        $('#toAdmin').click();
+        return;
+    }
     if (j.attivo && SA && !Q.get('rinnova')) {
         location.replace('./');
         return;
