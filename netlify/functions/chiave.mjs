@@ -112,14 +112,16 @@ async function pulizia(st, VX, now){
 const short = s => String(s || '').slice(0, 60);
 // 9.68 🏫 aree dell'app decise dal codice: giocatore, coach, prof (professori), studente. I codici vecchi restano come prima (giocatore + coach se allenatore).
 const AREE = ['giocatore', 'coach', 'prof', 'studente'];
-const MODELLI = {giocatore: ['giocatore'], coach: ['giocatore', 'coach'], prof: ['prof'], istruttore: ['giocatore', 'coach', 'prof'], studente: ['studente']};
-const areeOf = (c, d) => { const a = Array.isArray(c?.aree) ? c.aree.filter(x => AREE.includes(x)) : null; if (a && a.length) return a; return ['giocatore'].concat(c?.allenatore || d?.allenatore ? ['coach'] : []); };
+const MODELLI = {giocatore: ['giocatore'], coach: ['giocatore', 'coach'], prof: ['prof', 'studente'], istruttore: ['giocatore', 'coach', 'prof', 'studente'], studente: ['studente']};
+// 9.77 chi ha l'Area professori vede sempre anche l'Area studenti (per vedere com'è fatta e mostrarla in classe)
+const conStud = a => a.includes('prof') && !a.includes('studente') ? AREE.filter(x => a.includes(x) || x === 'studente') : a;
+const areeOf = (c, d) => { const a = Array.isArray(c?.aree) ? c.aree.filter(x => AREE.includes(x)) : null; if (a && a.length) return conStud(a); return ['giocatore'].concat(c?.allenatore || d?.allenatore ? ['coach'] : []); };
 const areeOk = v => { const a = (Array.isArray(v) ? v : []).filter((x, i, A) => AREE.includes(x) && A.indexOf(x) === i); return a.length ? AREE.filter(x => a.includes(x)) : null; };
 const fmtC = c => c.slice(0, 4) + '-' + c.slice(4);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.76';
-const SRV_BUILD = '9.76-840cbf6b';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.77';
+const SRV_BUILD = '9.77-fb5d1f93';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
