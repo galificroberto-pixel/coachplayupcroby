@@ -18,7 +18,7 @@
 /* 🐞 sentinella degli errori: scritta in JavaScript “vecchio” apposta, così funziona anche se il resto dell'app non parte
    (es. telefoni vecchi). Raccoglie gli errori, li tiene in memoria e li manda a Croby quando c'è internet. */
 (function(){
-  var V = '9.65', K = 'errQ', seen = {}, t = null;
+  var V = '9.76', K = 'errQ', seen = {}, t = null;
   var ON = (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent/.test(location.hostname);
   function q(){ try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e){ return []; } }
   function osInfo(){ var ua = navigator.userAgent || '', m = ua.match(/OS (\d+)_(\d+)/), o = ''; if (m) o = 'iOS ' + m[1] + '.' + m[2]; else { m = ua.match(/Android (\d+(\.\d+)?)/); if (m) o = 'Android ' + m[1]; } m = ua.match(/Chrome\/(\d+)/); if (m) o += ' Chrome ' + m[1]; return o; }
@@ -971,6 +971,7 @@ html.gdkon #gEntry,html.gdkon #p-game .gmode{display:none!important}
 .inststeps li::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
 .instfoot{display:flex;justify-content:center}.instfoot .btn{min-width:160px}.instbig{width:100%;font-size:18px;padding:14px}.instlink{font-size:17px;font-weight:700;word-break:break-all;margin:0}.instwhy{margin:0;border-top:1px solid var(--line);padding-top:8px}
 .instsheet.witharrow.arrowbottom{align-items:flex-start;padding-bottom:90px}.instsheet.witharrow.arrowtop{align-items:flex-end;padding-top:90px}
+.cpud{display:block;width:100%;max-width:340px;height:auto;margin-top:8px;border-radius:10px}
 .instarrow{position:fixed;z-index:96;font-size:58px;color:var(--accent);-webkit-text-stroke:2px #fff;text-shadow:0 0 14px rgba(0,0,0,.6);pointer-events:none;animation:instb 1s ease-in-out infinite}
 .instarrow.bottom{left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%)}.instarrow.bottomright{right:18px;bottom:max(6px,env(safe-area-inset-bottom))}.instarrow.top{right:22px;top:max(6px,env(safe-area-inset-top))}
 @keyframes instb{0%,100%{translate:0 0}50%{translate:0 10px}}.instarrow.top{animation-name:instt}@keyframes instt{0%,100%{translate:0 0}50%{translate:0 -10px}}
@@ -3272,8 +3273,101 @@ html.dark .gpatok,[data-theme=dark] .gpatok{background:#12352a;color:#bff0d8;bor
 .lv24keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
 .lv24keys button{min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;font:900 22px var(--f-display,system-ui)}
 .lv24keys button.x{background:#c41e3a;border-color:#c41e3a;color:#fff}
+/* 9.68 progetto zscuola */
+.areabar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.areabar[hidden]{display:none}
+.areachip{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:800 14px var(--f-ui,system-ui);cursor:pointer}
+.areachip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.zscuola{position:fixed;inset:0;z-index:75;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.zscuola[hidden]{display:none}html.zsopen body{overflow:hidden}
+.zscwrap{max-width:760px;margin:0 auto;display:grid;gap:10px}
+.zschead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#c41e3a;color:#fff;border-radius:16px;padding:10px 14px}
+.zscbrand b{display:block;font:900 19px var(--f-display,system-ui)}.zscbrand span{font:800 14px var(--f-ui,system-ui);opacity:.95}
+.zsclang{display:flex;gap:4px}.zsclang .mini{min-width:40px;min-height:36px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff}.zsclang .mini.on{background:#fff}
+.zscback{justify-self:start}.zscclasse{margin:0}.zscinst{width:100%}
+.zscciao{font:700 17px/1.4 var(--f-ui,system-ui);margin:4px 0}
+.zsccard{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,rgba(127,127,127,.06))}
+.zsccard>summary{cursor:pointer;font:800 17px var(--f-ui,system-ui);display:flex;align-items:center;gap:10px;min-height:40px;list-style:none}.zsccard>summary::-webkit-details-marker{display:none}
+.zsccard>summary::after{content:'›';margin-left:auto;transition:transform .2s;font-size:22px}.zsccard[open]>summary::after{transform:rotate(90deg)}
+.zscico{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(196,30,58,.12);font-size:18px;font-weight:900}
+.zsccard ul,.zsccard ol{margin:6px 0 4px;padding-left:20px}.zsccard li{margin:6px 0;line-height:1.45;font-size:16px}
+.zscbox p{margin:4px 0}.zscread{border-left:4px solid #c41e3a;padding:6px 10px;background:rgba(196,30,58,.07);border-radius:6px}
+.zscslogan{text-align:center;font:800 italic 16px var(--f-ui,system-ui);color:#c41e3a;margin:6px 0 20px}
+.zsctabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.zsctab{flex:0 0 auto;min-height:42px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:800 14px var(--f-ui,system-ui)}.zsctab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.zscbody{display:grid;gap:10px}.zscf{display:grid;gap:4px;font-weight:700;margin:8px 0}.zscf input,.zscf select,[data-spnames] input{min-height:42px;font-size:16px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+[data-spnames]{display:grid;gap:6px;margin:8px 0}
+.zscquiz fieldset{border:0;padding:0;margin:10px 0}.zscquiz legend{font-weight:800;margin-bottom:4px}.zscopt{display:flex;gap:8px;align-items:center;min-height:40px;padding:4px 8px;border-radius:10px}.zscopt.giusto{background:rgba(52,199,89,.2)}.zscopt.sbagliato{background:rgba(196,30,58,.18)}
+.zscres{font:900 20px var(--f-ui,system-ui);text-align:center}
+.zsptab{overflow-x:auto}.zsptab table{border-collapse:collapse;width:100%;font-size:14px}.zsptab th,.zsptab td{border:1px solid var(--line);padding:4px 5px;text-align:center;min-width:30px}.zsptab td:first-child{text-align:left;min-width:90px}.zsptab tr.now td{background:rgba(196,30,58,.1)}
+.zsppad{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:8px 0}.zsppad button{min-height:54px;font:900 20px var(--f-ui,system-ui);border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.zsppad button.x{background:#c41e3a;color:#fff;border-color:#c41e3a}
+.zspturn{font-size:16px;margin:8px 0 0}.zsprank{font-size:17px}
+.lkaree{white-space:nowrap}.lkname{background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-height:36px}.lkname b{text-decoration:underline dotted}.lkcsec{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px}.lkcsec input[type=text]{min-height:40px;font-size:16px;flex:1;min-width:0}
+.zscuola{text-align:left}.zscuola .zsccard,.zscuola .zsccard li,.zscuola .zsccard p,.zscuola td,.zscuola th,.zscuola legend,.zscuola label{color:var(--ink);opacity:1;text-align:left}
+.zscuola .zsptab td,.zscuola .zsptab th{text-align:center}.zscuola .zsptab td:first-child{text-align:left}
+.zsclang .mini{width:auto;flex:0 0 auto;min-width:44px;padding:4px 8px}.zschead{flex-wrap:wrap}
+.zscuola details>summary{color:var(--ink)}
+.zstools{display:flex;gap:6px;flex-wrap:wrap}.zstools .mini.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.zscuola.zsbig{font-size:120%}.zscuola.zsbig .zsccard li,.zscuola.zsbig .zsccard p,.zscuola.zsbig label{font-size:20px;line-height:1.5}.zscuola.zsbig .zsccard>summary{font-size:21px}
+.zscuola.zslav .zscwrap{max-width:1400px}.zscuola.zslav .zsccard li,.zscuola.zslav .zsccard p{font-size:26px;line-height:1.5}.zscuola.zslav .zsccard>summary{font-size:28px}
+.zsay{margin:6px 0 0}.zsanim{display:block;width:100%;max-width:420px;height:auto;margin:6px 0}
+.zspatt{border-top:1px solid var(--line);padding:8px 0}.zspatt.ok b{color:#1b8a3a}.zspatt fieldset{border:0;padding:0;margin:6px 0}.zspatt legend{font-weight:700}
+.zspat .zspatok{border:3px double #c41e3a;border-radius:14px;padding:14px;text-align:center;background:#fff8f9;color:#1C1C1E}.zspat .zspatok b{font-size:20px;color:#c41e3a}.zspat .zspatok p{margin:4px 0}
+.zscex{margin:6px 0;padding-left:18px}.zscex li{font-size:15px}
+.zsck{display:flex;gap:8px;align-items:flex-start;min-height:40px;padding:4px 0}
+.zssq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.zstm{font:900 56px/1 var(--f-display,system-ui);text-align:center;margin:10px 0}.zstm.fine{color:#c41e3a}
+.zsstars{display:flex;gap:6px}.zsstars label{cursor:pointer}.zsstars input{position:absolute;opacity:0;pointer-events:none}.zsstars span{font-size:34px;color:#ccc}.zsstars label.on span,.zsstars input:checked+span{color:#f2b33d}
+.zscuola textarea{width:100%;min-height:60px;font-size:16px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.clq ul{margin:4px 0 8px;padding-left:18px}
+.lnssheet{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;gap:10px}
+.lnslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.lnsrow{display:flex;gap:10px;border:1.5px solid rgba(127,127,127,.35);border-radius:14px;padding:8px}.lnsrow.mine{border-color:#1B8A3A}
+.lnsdraw{flex:0 0 72px}.lnssvg{width:72px;height:auto;display:block}
+.lnsinfo{flex:1;min-width:0;display:grid;gap:3px;align-content:start}.lnsinfo p{margin:0;font-size:14px}.lnslbl{font-size:17px}
+.lnsme{font-weight:800;color:#1B8A3A}.lnsme.none{font-weight:500;opacity:.8;color:inherit}.lnschk.ok{color:#1B8A3A}.lnschk.no{color:#c41e3a}
+.lnsbtnrow{margin:6px 0}.lnssheet .mini{color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.4);min-height:40px;padding:6px 12px;font-weight:800}.lnssheet .lnsme.none{color:#C9D2DC}.lnssheet .lnsme{color:#4CD07D}.lnssheet .lnschk.ok{color:#4CD07D}.lnssheet .lnschk.no{color:#FF8A95}.lnsrow.mine{border-color:#4CD07D}
+.lv26stat.lv2bar{grid-template-columns:repeat(4,1fr) auto}.lv2lb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:40px;min-height:36px;border:1px solid rgba(255,255,255,.25);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;padding:0 4px}.lv2lb small{font:800 9px var(--f-ui,system-ui)}.lv2lb.on{background:#f2b33d;color:#111}.lv2pul b{color:#4CD07D!important}#gDock .lv2lanes{margin:0 8px 6px;color:#fff}
+.lv2oil{margin:0 8px 6px;padding:8px 10px;border-radius:12px;background:#3a2a06;border:2px solid #f2b33d;color:#fff}.lv2oil p{margin:0 0 6px;font-size:14px;line-height:1.3}.lv2oilb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lv2oilb button{min-height:44px;border-radius:10px;border:0;font:800 15px var(--f-ui,system-ui);background:#f2b33d;color:#111}.lv2oilb button+button{background:rgba(255,255,255,.12);color:#fff}
+.lv2end{display:grid;gap:6px;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(242,179,61,.6)}.lv2end p{margin:0;font-size:14px;line-height:1.35}.lv2end>b{font:900 17px var(--f-display,system-ui)}
+.lv2tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.lv2tiles span{display:grid;text-align:center;font-size:11px;font-weight:700;opacity:.95;padding:4px 2px;border-radius:10px;background:rgba(255,255,255,.07)}.lv2tiles b{font:900 18px var(--f-display,system-ui)}.lv2tiles small{font-size:11px}
+.lv2clean{font-weight:900;color:#4CD07D}.lv2adv{background:rgba(242,179,61,.14);border-radius:10px;padding:6px 8px}
+.lv2lh{display:flex;justify-content:space-between}.lv2lane span{white-space:nowrap}.lv2lanes{cursor:pointer;display:grid;gap:4px;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}.lv2lane{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.lv2lane b{min-width:44px}.lv2hint{margin:2px 0 0;font-weight:700}.lv2lanes small{opacity:.75}
+@media (max-width:380px){.lv2tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 9.73 consigli in partita, pista, area studenti */
+.zsdur b{font-size:16px}.zsdurb{display:flex;gap:8px;margin:8px 0}.zsdurb button{flex:1;min-height:44px;font:900 17px var(--f-ui,system-ui);border-radius:12px;border:2px solid var(--line,#ccd);background:transparent;color:inherit}.zsdurb button.on{background:#c41e3a;border-color:#c41e3a;color:#fff}.zsdur p{margin:6px 0;line-height:1.4}.zsdur details summary{cursor:pointer;font-weight:800}.zsdurs{margin-left:auto;margin-right:6px;font-weight:700;font-size:13px;opacity:.75;white-space:nowrap}.zsdurl{margin:0 0 6px}#scuolaView .zsdurl{display:none}
+html.zsonly #modeBtn,html.zsonly .modebar,html.zsonly [data-mode-go],html.zsopen #modeBtn{display:none!important}
+#gDock .lv3tip{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:0 8px 6px;padding:7px 8px 7px 12px;border-radius:12px;background:#2a2410;border:2px solid #f2b33d;color:#fff;font:800 15px/1.25 var(--f-ui,system-ui);animation:lv3in .25s ease-out}
+#gDock .lv3tip span{flex:1;min-width:0}#gDock .lv3tip button{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:900 15px system-ui}
+#gDock .lv3tip.lv3good{background:#10291a;border-color:#3ecf72}#gDock .lv3tip.lv3spare{background:#14203a;border-color:#7fb2ff}
+@keyframes lv3in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+html.lvsun #gDock .lv3tip{background:#fff3cd!important;color:#000!important;border-color:#000!important}
+#gDock .lv30lane,#gDock .lv32ln{position:relative}#gDock .lv3cl{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:18px;line-height:1;background:#10291a;border:2px solid #3ecf72;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+#lv24Pop .lv3lanes{margin:8px 0 10px}#lv24Pop .lv3lanes h5{margin:0 0 6px;font-size:15px}#lv24Pop .lv3lanes .lv2lanes{margin:0}
+.zfhand{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.zfhand span{font-weight:800}.zfhand button{font:800 15px var(--f-ui,system-ui);padding:8px 12px;border-radius:999px;border:2px solid #c9ced6;background:#fff;color:#1C1C1E}.zfhand button.on{border-color:#1B8A3A;background:#E8F6EC}
+.zfw{color:#1C1C1E}.zsbig .zfw .zful,.zsbig .zfw .zfstep p,.zsbig .zfw .zfok{font-size:19px}
+@media (max-width:520px){.zfw .zfl{flex:1 1 100%;max-width:260px;margin:0 auto}.zfw .zf3{gap:4px}.zfw .zf3 p{font-size:12px}.zfw .zfarm .zfo{max-width:100%;flex:1 1 100%}}
+/* 9.74 barra aree stile B */
+.areabar{display:grid!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;margin:8px 0 4px}.areabar[hidden]{display:none!important}
+.areabar .areachip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 12.5px/1.15 var(--f-ui,system-ui);text-align:center}
+.areabar .areachip i{font-style:normal;font-size:27px;line-height:1}.areabar .areachip span{overflow-wrap:normal;word-break:keep-all;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}@media (max-width:380px){.areabar .areachip{font-size:10.5px;letter-spacing:-.2px}}
+.areabar .areachip.on{background:color-mix(in srgb,var(--accent) 12%,var(--bg));border-color:var(--accent);color:var(--accent)}
+@media (min-width:700px){.areabar{max-width:560px}}
+/* 9.75 area studenti: mini-gioco, riscaldamento, fumetti, record, sfida; niente traguardi per i codici scuola */
+html.zsonly #badgeToast,html.zsopen #badgeToast{display:none!important}
+#zgBox .zgfield{max-width:260px;margin:0 auto}#zgBox .zgsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+#zgBox .zgstate{text-align:center;font-weight:800;margin:6px 0 2px}#zgBox .zgmsg{text-align:center;font-size:20px;font-weight:900;min-height:1.4em;margin:2px 0}
+#zgBox .zgfr{display:flex;justify-content:center;gap:6px}#zgBox .zgfr span{min-width:54px;text-align:center;padding:4px 6px;border:2px solid var(--line,#ccd);border-radius:8px;font-weight:800}
+#zgBox .zgbtn{min-height:56px;font-size:20px;flex:1}#zgBox .tools{display:flex;gap:8px;align-items:center;justify-content:center}#zgBox .zgbest{text-align:center;font-weight:800;margin:6px 0 0}
+#zgWarm .zgwex{display:flex;gap:10px;align-items:flex-start}#zgWarm .zgwic{font-size:40px;line-height:1}#zgWarm p{margin:4px 0}.zgwbar{height:12px;border-radius:6px;background:var(--line,#dde);overflow:hidden;margin:8px 0}.zgwbar i{display:block;height:100%;background:#1B8A3A;transition:width .3s}#zgWarm .zgwsec{font-size:30px;font-weight:900;text-align:center;margin:0}#zgWarm .zgdone{font-size:18px;font-weight:800}
+.zgcomics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.zgcomic{margin:0;border:2px solid var(--line,#dde);border-radius:14px;padding:6px;background:#fff;color:#1C1C1E}.zgcomic svg{width:100%;height:auto;display:block}.zgcomic figcaption{font-size:14px;line-height:1.35;padding:4px 2px 2px}.zgsay{font:700 11px/1.2 system-ui,sans-serif;color:#111;text-align:center;display:flex;align-items:center;justify-content:center;height:100%}
+.zgsfnum{font-size:22px;font-weight:900;margin:4px 0}.zgsfbar i{background:#c41e3a}.zgrec li{margin:0 0 6px}
+/* 9.76 scuola: bowling per tutti, palestra, torneo, presenze, 4 passi, bingo */
+.ztpt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:6px 0}.ztptc{border:1.5px solid var(--line,#dde);border-radius:12px;padding:8px 10px;margin:0 0 8px}.ztptc p{margin:4px 0 0;line-height:1.4}.ztgy{border-top:1px solid var(--line,#dde);padding-top:6px;margin-top:6px}.ztgy h5{font-size:16px;margin:4px 0}
+.ztreg{display:grid;gap:4px;margin:8px 0}.ztrh,.ztrr{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center}.ztrh span{font-size:11.5px;font-weight:800;text-align:center}.ztrh span:first-child,.ztrr span{text-align:left}.ztrr span{font-weight:800}.ztrr button{min-height:40px;border-radius:10px;border:1.5px solid var(--line,#ccd);background:transparent;font-size:18px}.ztrr button.on{background:color-mix(in srgb,#1B8A3A 16%,transparent);border-color:#1B8A3A}
+.ztbingo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.ztbingo button{min-height:78px;border-radius:12px;border:2px solid var(--line,#ccd);background:transparent;color:inherit;font:700 13px/1.25 var(--f-ui,system-ui);padding:6px}.ztbingo button.on{background:color-mix(in srgb,#1B8A3A 16%,transparent);border-color:#1B8A3A}.ztwin{font-size:26px;font-weight:900;text-align:center;color:#c41e3a;margin:4px 0}
+.ztramp,.ztfour{width:100%;max-width:420px;height:auto;display:block;margin:6px auto}.ztfourt{text-align:center;margin:4px 0}#ztFour .tools{display:flex;gap:8px;justify-content:center}
 /* 9.63 correggi ogni tiro */
-.lv24ed .lv64help{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#3a3214;color:#fff;border:2px solid #f0c33c}.lv64help .lfxg2{gap:6px}.lv64help .btn{min-height:44px;width:100%;font:800 14px var(--f-ui,system-ui);text-transform:none;border-radius:12px;border:2px solid #f0c33c;background:#f0c33c;color:#222}.lv64help .btn+.btn{background:transparent;color:#fff}
+.lv24ed .clrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.clrow.fin{opacity:.75}.clstud td,.clstud th{font-size:13px}.lkaree{margin-top:4px}
+.lv64help{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#3a3214;color:#fff;border:2px solid #f0c33c}.lv64help .lfxg2{gap:6px}.lv64help .btn{min-height:44px;width:100%;font:800 14px var(--f-ui,system-ui);text-transform:none;border-radius:12px;border:2px solid #f0c33c;background:#f0c33c;color:#222}.lv64help .btn+.btn{background:transparent;color:#fff}
 .lv63shots{display:flex;gap:6px;margin:0 0 8px}
 .lv63shot{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font:700 12px/1.2 var(--f-ui,system-ui)}
 .lv63shot b{font:900 22px/1 var(--f-display,system-ui)}.lv63shot em{font-style:normal;font-size:11px;opacity:.85;overflow-wrap:anywhere;text-align:center}.lv63shot i{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px}
@@ -3988,7 +4082,7 @@ html.gfocus .gqmodes{display:none}
   <header>
     <div class="mustinst" id="mustInst" hidden role="status"><span class="mi-ico" aria-hidden="true">📲</span><strong id="miTitle">Installa l’app sul telefono: ci vuole un minuto</strong><p id="miText">Così si apre dall’icona come le altre app, funziona anche senza internet e il telefono tiene al sicuro i tuoi dati (borsa, diario, partite).</p><div class="mi-go"><button type="button" class="btn" id="miGo">📲 Installa adesso · 1 minuto</button><button type="button" class="mini mi-later" id="miLater">Più tardi</button></div></div>
     <div class="toprow">
-      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.65</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
+      <div class="eyebrow">by Croby · <button class="vbtn" id="verBtn" title="Novità">v9.76</button> <button type="button" class="accchip" id="accChip" hidden data-noi18n></button></div>
       <div class="hdrbtns"><button type="button" class="mini helpbtn" id="helpBtn" title="Aiuto: guida rapida, istruzioni, testo più grande">💬 Aiuto</button><button type="button" class="mini bellbtn" id="bellBtn" hidden aria-expanded="false" title="Avvisi">🔔 <b id="bellN" data-noi18n></b></button><button type="button" class="mini modebtn" id="modeBtn" aria-live="polite"></button><button type="button" class="mini menubtn" id="menuBtn" aria-expanded="false" aria-controls="hdrMenu"><span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button></div>
       <div class="tools hdrmenu" id="hdrMenu" role="menu" aria-label="Menu">
       <div class="hmhead"><strong>☰ Menu</strong><button type="button" class="mini" id="menuClose">✕</button></div>
@@ -4357,6 +4451,7 @@ html.gfocus .gqmodes{display:none}
         <div class="field"><label for="sFeet">Linea da strike: piedi sul listello</label><input type="number" id="sFeet" inputmode="numeric" min="1" max="45"><span class="note fhelp">Il listello dove appoggi il piede che scivola quando tiri per fare strike. I listelli si contano dal canale del tuo lato (destri da destra, mancini da sinistra): 1 è vicino al canale, 20 è il centro. Di solito è un numero tra 15 e 30.</span></div>
         <div class="field"><label for="sArrow">Linea da strike: freccia sul listello</label><input type="number" id="sArrow" inputmode="numeric" min="1" max="39"><span class="note fhelp">La freccia sulla pista (a circa 4,5 metri dalla linea di fallo) sopra cui fai passare la palla. Le frecce sono sui listelli 5, 10, 15, 20 (la centrale), 25, 30 e 35: 10 è la seconda freccia dal tuo lato.</span></div>
         <div class="field full"><label>Con che palla tiri lo spare?</label><div class="chips" role="group" aria-label="Palla per lo spare"><button type="button" class="chip" data-sball="plastic">⚪ Palla di plastica (tiro dritto)</button><button type="button" class="chip" data-sball="reactive">🔴 Palla reattiva (la tua palla da strike)</button></div></div>
+        <div class="field full"><button type="button" class="btn" data-lnsopen>📏 Tutte le linee dello spare (plastica)</button></div>
         <div class="field full"><button type="button" class="mini" id="sFromPlan">Usa la linea del piano di oggi (Oliatura)</button></div>
         <div class="field full"><label for="sHand">Mano</label><select id="sHand"><option value="destra">Una mano · destra</option><option value="sinistra">Una mano · sinistra</option><option value="bimane-destra">Bimane · mano dominante destra</option><option value="bimane-sinistra">Bimane · mano dominante sinistra</option></select></div>
       </div>
@@ -4554,13 +4649,20 @@ html.gfocus .gqmodes{display:none}
     <div class="box lockbox" id="lockBox" hidden>
       <div class="backup"><div class="row"><strong>🔑 Codici di attivazione</strong><span class="note" id="lockWho" style="margin:0"></span></div>
         <p class="note" style="margin:0">L’app è bloccata: si apre solo sui dispositivi attivati. Crea un codice per ogni giocatore e mandaglielo su WhatsApp: vale una volta sola, su un solo dispositivo (su iPhone, se serve, lo reinserisce nell’app installata entro 24 ore: resta lo stesso dispositivo).</p>
-        <div class="form"><div class="field"><label for="lockName">Per chi è il codice</label><input type="text" id="lockName" maxlength="60" placeholder="Es. Mario Rossi"></div><div class="field"><label for="lockDur">Durata dell’accesso</label><select id="lockDur"><option value="7">7 giorni</option><option value="15">15 giorni</option><option value="30" selected>30 giorni</option><option value="60">60 giorni</option><option value="90">3 mesi</option><option value="180">6 mesi</option><option value="365">1 anno</option></select></div><div class="field"><label for="lockDays">Da attivare entro</label><select id="lockDays"><option value="1">1 giorno</option><option value="3">3 giorni</option><option value="7" selected>7 giorni</option><option value="30">30 giorni</option></select></div><div class="field full"><label class="consent lkcoachf"><input type="checkbox" id="lockCoach"> <span>🎓 Codice allenatore: apre anche l’Area allenatore (allievi, video, report)</span></label></div></div>
+        <div class="form"><div class="field"><label for="lockName">Per chi è il codice</label><input type="text" id="lockName" maxlength="60" placeholder="Es. Mario Rossi"></div><div class="field"><label for="lockDur">Durata dell’accesso</label><select id="lockDur"><option value="7">7 giorni</option><option value="15">15 giorni</option><option value="30" selected>30 giorni</option><option value="60">60 giorni</option><option value="90">3 mesi</option><option value="180">6 mesi</option><option value="365">1 anno</option></select></div><div class="field"><label for="lockDays">Da attivare entro</label><select id="lockDays"><option value="1">1 giorno</option><option value="3">3 giorni</option><option value="7" selected>7 giorni</option><option value="30">30 giorni</option></select></div><div class="field full"><label for="lockMod">Tipo di codice</label><select id="lockMod"><option value="giocatore">🎳 Giocatore</option><option value="coach">🎓 Coach (giocatore + Area allenatore)</option><option value="prof">📚 Professore (Area professori + Area studenti in lettura)</option><option value="istruttore">🏅 Istruttore certificato (giocatore + coach + professori)</option></select></div></div>
         <div class="tools"><button class="btn" id="lockNew" type="button">🔑 Genera un codice nuovo</button></div>
         <div id="lockOut"></div>
         <div data-lockstats></div>
         <b>👥 Giocatori attivati</b>
         <div data-lockplayers></div>
         <details id="lockListBox"><summary>Codici creati e dispositivi attivati</summary><div id="lockList" style="margin-top:8px"></div></details></div>
+    </div>
+    <div class="box lockbox" id="classBox" hidden>
+      <div class="backup"><div class="row"><strong>🏫 Classi e cartoline – Progetto scuola</strong></div>
+        <p class="note" style="margin:0">Crea una classe: l’app prepara una cartolina con il QR per ogni studente (Studente 1, 2, 3…), senza nomi né numeri di telefono. Tutte le cartoline valgono fino alla fine del corso che scegli tu; la data si può cambiare quando vuoi senza ristampare.</p>
+        <div id="classForm"></div>
+        <b>🏫 Le classi</b>
+        <div id="classList"></div></div>
     </div>
     <div class="box">
       <div class="backup"><div class="row"><strong>🧹 Alleggerisci le analisi vecchie</strong></div>
@@ -4596,7 +4698,7 @@ html.gfocus .gqmodes{display:none}
     </div>
   </section>
   <footer class="legal">
-    <strong>Coach Play Up</strong> <span data-appver>v9.65</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
+    <strong>Coach Play Up</strong> <span data-appver>v9.76</span> by Croby · © 2026 Croby. App ideata e realizzata da Croby. Tutti i diritti riservati.
     <p>È vietato copiare, modificare, distribuire o usare questa applicazione, in tutto o in parte, senza il consenso scritto dell’autore. Per richieste contatta Croby.</p>
     <p class="small">I testi dei regolamenti appartengono a FISBB. Componenti di terze parti usati con le loro licenze: MoveNet e TensorFlow.js (Google, Apache 2.0), jsPDF (MIT), PDF.js (Mozilla, Apache 2.0).</p>
   </footer>
@@ -8484,7 +8586,7 @@ Associazioni Sportive di Centro: si gioca con le palle del centro e olio massimo
 Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, oltre 121), gare con o senza rampa, gare unificate con partner.
 </script>
 
-<script>window.__I18NV="45af3f7e";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=6c921825"><\/script>');})();</script>
+<script>window.__I18NV="45af3f7e";(function(){var l="";try{l=JSON.parse(localStorage.getItem("lang")||'""')||""}catch(e){}if(!l)l=(navigator.language||"it").slice(0,2);if(l!=="it")document.write('<script src="i18n.js?v=47fe2ace"><\/script>');})();</script>
 <script>
 /* 8.94 pezzi mancanti sui browser vecchi (scritto in JavaScript vecchio apposta) */
 (function(){
@@ -8565,7 +8667,7 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
       x.onload = function(){ try { if (x.status === 200 && JSON.parse(x.responseText).ok) localStorage.setItem(BQ, JSON.stringify(bq().slice(Q.length))); } catch (e){} };
       x.send(JSON.stringify({a: 'bootLog', list: Q, codice: c})); } catch (e){} }
   window.__bootLog = function(tipo, why, ms){ try { var Q = bq(), app = false; try { app = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e){}
-    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.65', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
+    Q.push({tipo: tipo, why: String(why || '').slice(0, 160), ms: ms || 0, ver: '9.76', os: os(), app: app, t: Date.now()}); if (Q.length > 10) Q = Q.slice(-10); localStorage.setItem(BQ, JSON.stringify(Q)); setTimeout(bsend, 1500); } catch (e){} };
   // la volta prima l'app si era aperta ma non era mai arrivata pronta?
   var nav0 = (window.performance && performance.timing && performance.timing.navigationStart) || T0, prev = 0, hb = 0;
   try { prev = +localStorage.getItem('bootPend') || 0; hb = +localStorage.getItem('bootBeat') || 0; localStorage.setItem('bootPend', String(Date.now())); localStorage.removeItem('bootBeat'); } catch (e){}
@@ -8612,4 +8714,4 @@ Atleti con disabilità: fasce per media (0–30, 31–60, 61–90, 91–120, olt
   var _show = show; show = function(kind){ var was = shown; _show(kind); if (!was && shown) window.__bootLog(kind === 'old' ? 'vecchio' : 'aiuto', why || (kind === 'old' ? 'browser troppo vecchio' : 'non partita dopo 20 secondi'), Date.now() - nav0); };
 })();
 </script>
-<script src="app.js?v=297bfb50" onerror="window.__appJsErr=1"></script>
+<script src="app.js?v=84aa5cd2" onerror="window.__appJsErr=1"></script>

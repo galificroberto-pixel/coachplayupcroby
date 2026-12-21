@@ -32,7 +32,7 @@ const eqSafe = (a, b) => { a = String(a); b = String(b); let d = a.length ^ b.le
 async function store(){ if (globalThis.__CPU_DB) return globalThis.__CPU_DB; const {getStore} = await import('@netlify/blobs'); return getStore({name: 'coach-play-up-chiavi', consistency: 'strong'}); }
 // 8.57: tanti dispositivi che si attivano nello stesso momento (es. una squadra la mattina della gara) non si cancellano più a vicenda.
 // Si legge l'archivio con la sua “versione” (etag); al salvataggio, se nel frattempo un altro l'ha cambiato, si rilegge e si rimettono sopra solo le proprie modifiche.
-const ORIG = new WeakMap(), MAPS = ['codici', 'dispositivi'], vuoto = () => ({codici: {}, dispositivi: {}, errori: []}), clone = o => JSON.parse(JSON.stringify(o));
+const ORIG = new WeakMap(), MAPS = ['codici', 'dispositivi', 'classi'], vuoto = () => ({codici: {}, dispositivi: {}, classi: {}, errori: []}), clone = o => JSON.parse(JSON.stringify(o));
 async function load(){ const s = await store(); let st = null, etag = null, ok = false;
   if (typeof s.getWithMetadata === 'function'){ try { const r = await s.getWithMetadata('stato', {type: 'json'}); ok = true; if (r){ st = r.data; etag = r.etag || null; } } catch {} }
   if (!ok) st = await s.get('stato', {type: 'json'});
@@ -110,10 +110,16 @@ async function pulizia(st, VX, now){
   return {presto: presto.sort((a, b) => a.fra - b.fra), fatti: log.slice(-20).reverse(), giorni: PUL_GG};
 }
 const short = s => String(s || '').slice(0, 60);
+// 9.68 🏫 aree dell'app decise dal codice: giocatore, coach, prof (professori), studente. I codici vecchi restano come prima (giocatore + coach se allenatore).
+const AREE = ['giocatore', 'coach', 'prof', 'studente'];
+const MODELLI = {giocatore: ['giocatore'], coach: ['giocatore', 'coach'], prof: ['prof'], istruttore: ['giocatore', 'coach', 'prof'], studente: ['studente']};
+const areeOf = (c, d) => { const a = Array.isArray(c?.aree) ? c.aree.filter(x => AREE.includes(x)) : null; if (a && a.length) return a; return ['giocatore'].concat(c?.allenatore || d?.allenatore ? ['coach'] : []); };
+const areeOk = v => { const a = (Array.isArray(v) ? v : []).filter((x, i, A) => AREE.includes(x) && A.indexOf(x) === i); return a.length ? AREE.filter(x => a.includes(x)) : null; };
+const fmtC = c => c.slice(0, 4) + '-' + c.slice(4);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.65';
-const SRV_BUILD = '9.65-e1f8ad57';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.76';
+const SRV_BUILD = '9.76-840cbf6b';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -123,6 +129,7 @@ async function noteDeploy(context){
     D.deploy = [...D.deploy, {id, v: SRV_VER, at: Date.now()}].slice(-120); await s.setJSON('crediti', D);
   } catch {}
 }
+const sfidaOf = cl => { const v = Object.values(cl?.pat || {}).map(Number); return {gioc: v.filter(x => x > 0).length, tappe: v.reduce((x, y) => x + y, 0), completi: v.filter(x => x >= 5).length, iscritti: (cl?.codici || []).length}; };
 export default async (req, context) => {
   const admin = process.env.CPU_ADMIN || globalThis.__CPU_ADMIN || '';
   const u = new URL(req.url);
@@ -145,7 +152,7 @@ export default async (req, context) => {
       // 8.96 il codice è stato rimesso su un altro browser o telefono: questo si spegne (resta un solo dispositivo attivo per codice)
       if (me.r !== 'a' && (dv.g || 0) !== (me.g || 0)) return out({ok: false, attivo: false, spostato: true, lucchetto: true}, 200, delCookie);
       // accesso scaduto: l'app si ferma finché Croby non manda un codice nuovo (i dati sul telefono restano)
-      if (me.r !== 'a' && dv.fino && Date.now() > dv.fino) return out({ok: false, attivo: false, scaduto: true, fino: dv.fino, nome: dv.nome || me.n || '', lucchetto: true});
+      if (me.r !== 'a' && dv.fino && Date.now() > dv.fino) return out({ok: false, attivo: false, scaduto: true, fino: dv.fino, nome: dv.nome || me.n || '', lucchetto: true, classe: !!(dv.codice && st.codici[dv.codice]?.classe)});
       if (dv) await setVisto(me.d, {v: u.searchParams.get('v'), i: u.searchParams.get('i')}).catch(() => {});
       const f = me.r === 'a' ? null : (dv?.fino || null);
       let fbNuovi = 0, errNuovi = 0; if (me.r === 'a'){ try { fbNuovi = (await loadFb()).list.filter(x => !x.letto && !x.arch).length; } catch {}
@@ -154,7 +161,8 @@ export default async (req, context) => {
       const allenatore = me.r === 'a' || !!dv?.allenatore || !!(dv?.codice && st.codici[dv.codice]?.allenatore);
       let msgs = []; if (me.r !== 'a'){ try { const s = await store(); msgs = ((await s.get('msg/' + me.d, {type: 'json'}).catch(() => null))?.list || []).filter(m => !m.letto).slice(-5); } catch {} }
       const lezioni = me.r !== 'a' && dv?.codice ? (st.codici[dv.codice]?.lez || []).map(x => ({id: x.id, at: x.at, nota: x.nota || '', fatta: x.fatta || null})) : [];
-      return out({ok: true, attivo: true, admin: me.r === 'a', allenatore, nome: me.n || '', fino: f, codice: cod, fbNuovi, errNuovi, lucchetto: true, lezioni, msgs}, 200, setCookie(await sign({...me, f}, admin)));   // la chiave si rinnova a ogni apertura, con la scadenza aggiornata
+      const cc = me.r !== 'a' && dv?.codice ? st.codici[dv.codice] : null, aree = me.r === 'a' ? AREE.slice() : areeOf(cc, dv), cl = cc?.classe ? (st.classi || {})[cc.classe] : null;
+      return out({ok: true, attivo: true, admin: me.r === 'a', allenatore, aree, classe: cl ? {nome: cl.nome, num: cc.num || null, fino: cl.fino, sfida: sfidaOf(cl)} : null, nome: me.n || '', fino: f, codice: cod, fbNuovi, errNuovi, lucchetto: true, lezioni, msgs}, 200, setCookie(await sign({...me, f}, admin)));   // la chiave si rinnova a ogni apertura, con la scadenza aggiornata
     }
     if (a === 'esci') return out({ok: true}, 200, delCookie);
     // 🐞 errori dai telefoni: uno per tipo (stesso messaggio + punto + versione), con il conteggio e chi l'ha avuto
@@ -217,6 +225,7 @@ export default async (req, context) => {
       if (!c || c.revocato || c.bloccato) return fail('codice non valido');
       const mine = Object.values(st.dispositivi).filter(x => x.codice === code && !x.admin);
       const fino = mine.length ? Math.max(0, ...mine.map(x => x.fino || 0)) || null : null;
+      if (fino && now > fino && c.classe) return out({ok: false, error: 'corso finito', classe: true}, 403);
       if (fino && now > fino){ await logDisp(code, c, uaNow, 'serveCroby', 'accesso scaduto il ' + new Date(fino).toLocaleDateString('it-IT') + ': non si rinnova da solo, decidi tu (dagli un codice nuovo)'); return out({ok: false, error: 'accesso scaduto: chiedi a Croby'}, 403); }
       if ((c.autoFix || []).length >= 2 || mine.length >= 3){ await logDisp(code, c, uaNow, 'serveCroby', 'il codice è stato chiesto di nuovo su un altro dispositivo, ma si è già sistemato da solo 2 volte: decidi tu (📱+1 per permetterlo, oppure blocca il codice)'); return out({ok: false, error: 'troppi spostamenti: chiedi a Croby'}, 429); }
       c.autoFix = [...(c.autoFix || []), now];
@@ -234,6 +243,7 @@ export default async (req, context) => {
       const code = normCode(body.codice), c = st.codici[code];
       if (!c || c.revocato || c.bloccato) return fail('codice non valido');
       if (body.soloAllenatore && !c.allenatore) return out({ok: false, error: 'questo non è un codice allenatore'}, 400);   // dall'Area allenatore: un codice da giocatore non si consuma
+      if (c.classe && (st.classi || {})[c.classe] && now > st.classi[c.classe].fino) return out({ok: false, error: 'corso finito', classe: true}, 403);
       if (c.scade && now > c.scade && !c.usi?.length) return fail('codice scaduto: chiedine uno nuovo');
       const usi = c.usi || [], uaNow = req.headers.get('user-agent') || '';
       const apple = x => /iPhone|iPad|iPod|Macintosh/.test(x || '');   // (nell'elenco l'user-agent è accorciato)
@@ -284,9 +294,30 @@ export default async (req, context) => {
       const old = me && me.r !== 'a' ? st.dispositivi[me.d] : null;
       let d, fino;
       if (old){ d = me.d; fino = dur ? Math.max(now, old.fino || now) + dur : null; Object.assign(old, {codice: code, nome: c.nome || old.nome || '', fino, rinnovi: (old.rinnovi || 0) + 1, rinnovato: now, bloccato: false, allenatore: !!(old.allenatore || c.allenatore)}); }
-      else { d = 'dev-' + rnd(10); fino = c.reset && c.reset.fino && c.reset.fino > now ? c.reset.fino : dur ? usi[0] + dur : null; st.dispositivi[d] = {id: d, nome: c.nome || '', codice: code, at: now, fino, ua: short(req.headers.get('user-agent')), allenatore: !!c.allenatore}; }
+      else { d = 'dev-' + rnd(10); fino = c.classe && (st.classi || {})[c.classe] ? st.classi[c.classe].fino : c.reset && c.reset.fino && c.reset.fino > now ? c.reset.fino : dur ? usi[0] + dur : null; st.dispositivi[d] = {id: d, nome: c.nome || '', codice: code, at: now, fino, ua: short(req.headers.get('user-agent')), allenatore: !!c.allenatore}; }
       await save(st);
       return out({ok: true, nome: c.nome || '', fino, rinnovo: !!old, allenatore: !!(c.allenatore || old?.allenatore)}, 200, setCookie(await sign({d, r: 'u', n: c.nome || '', i: now, f: fino, g: st.dispositivi[d]?.g || 0}, admin)));
+    }
+    // 9.75 🏁 sfida di classe: ogni telefono manda solo quante tappe del patentino ha fatto (0–5); si mostrano solo i totali, mai i nomi
+    if (a === 'patentino'){
+      if (!me || me.r !== 'u') return out({ok: false, error: 'solo per gli studenti'}, 403);
+      const dv = st.dispositivi[me.d], c = dv?.codice ? st.codici[dv.codice] : null, cl = c?.classe ? (st.classi || {})[c.classe] : null;
+      if (!cl) return out({ok: false, error: 'solo per gli studenti di una classe'}, 403);
+      const n = Math.max(0, Math.min(5, parseInt(body.n, 10) || 0));
+      (cl.pat ||= {})[me.d] = n; await save(st); return out({ok: true, sfida: sfidaOf(cl)});
+    }
+    // 9.70 📊 questionario di fine corso: anonimo, una volta per telefono, si salvano solo i totali della classe e i commenti (senza chi li ha scritti)
+    if (a === 'questionario'){
+      if (!me || me.r !== 'u') return out({ok: false, error: 'solo per gli studenti'}, 403);
+      const dv = st.dispositivi[me.d], c = dv?.codice ? st.codici[dv.codice] : null, cl = c?.classe ? (st.classi || {})[c.classe] : null;
+      if (!cl) return out({ok: false, error: 'solo per gli studenti di una classe'}, 403);
+      if (dv.qFatto) return out({ok: false, error: 'hai già risposto'}, 409);
+      const R = Array.isArray(body.r) ? body.r.map(Number) : [], T = (Array.isArray(body.t) ? body.t : []).map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 300));
+      if (!(R[0] >= 1 && R[0] <= 3 && R[1] >= 1 && R[1] <= 5 && R[2] >= 1 && R[2] <= 2)) return out({ok: false, error: 'risposte non valide'}, 400);
+      const q = cl.q ||= {n: 0, piace: [0, 0, 0], stelle: [0, 0, 0, 0, 0], cambia: [0, 0], no: [], add: []};
+      q.n++; q.piace[R[0] - 1]++; q.stelle[R[1] - 1]++; q.cambia[R[2] - 1]++;
+      if (T[0]) q.no = [...q.no, T[0]].slice(-200); if (T[1]) q.add = [...q.add, T[1]].slice(-200);
+      dv.qFatto = true; await save(st); return out({ok: true});
     }
     if (a === 'fbInvia'){
       if (!me) return out({ok: false, error: 'app non attivata'}, 403);
@@ -454,15 +485,68 @@ export default async (req, context) => {
       const giorni = Math.min(60, Math.max(1, parseInt(body.giorni, 10) || 7));          // tempo per attivarlo
       const durata = Math.min(1095, Math.max(1, parseInt(body.durata, 10) || 30));        // durata dell'accesso dopo l'attivazione
       let code; do { code = rnd(8); } while (st.codici[code]);
-      st.codici[code] = {codice: code, nome: short(body.nome).trim(), creato: now, scade: now + giorni * 864e5, durata, usi: [], allenatore: !!body.allenatore};
+      const mod = MODELLI[body.modello] && body.modello !== 'studente' ? body.modello : null, aree = mod ? MODELLI[mod].slice() : null, allen = aree ? aree.includes('coach') : !!body.allenatore;
+      st.codici[code] = {codice: code, nome: short(body.nome).trim(), creato: now, scade: now + giorni * 864e5, durata, usi: [], allenatore: allen};
+      if (aree && mod !== 'giocatore' && mod !== 'coach') st.codici[code].aree = aree;
       await save(st);
-      return out({ok: true, codice: code.slice(0, 4) + '-' + code.slice(4), scade: st.codici[code].scade, durata, nome: st.codici[code].nome, allenatore: !!body.allenatore});
+      return out({ok: true, codice: code.slice(0, 4) + '-' + code.slice(4), scade: st.codici[code].scade, durata, nome: st.codici[code].nome, allenatore: allen, aree: areeOf(st.codici[code])});
     }
     // 🎓 codice allenatore: si può dare o togliere anche dopo (vale per tutti i dispositivi attivati con quel codice)
     if (a === 'allenatore'){
       const c = st.codici[normCode(body.codice)]; if (!c) return out({ok: false, error: 'codice non trovato'}, 404);
       c.allenatore = !!body.on; for (const d of Object.values(st.dispositivi)) if (d.codice === c.codice && !d.admin) d.allenatore = !!body.on;
-      await save(st); return out({ok: true, allenatore: c.allenatore});
+      if (Array.isArray(c.aree)){ c.aree = c.aree.filter(x => x !== 'coach'); if (c.allenatore) c.aree = AREE.filter(x => x === 'coach' || c.aree.includes(x)); if (!c.aree.length) delete c.aree; }
+      await save(st); return out({ok: true, allenatore: c.allenatore, aree: areeOf(c)});
+    }
+    // 9.68 🏫 aree di un codice (caselle nel pannello): vale per tutti i dispositivi di quel codice, subito alla prossima apertura
+    if (a === 'aree'){
+      const c = st.codici[normCode(body.codice)]; if (!c) return out({ok: false, error: 'codice non trovato'}, 404);
+      if (c.classe) return out({ok: false, error: 'i codici degli studenti restano solo Area studenti'}, 400);
+      const ar = areeOk(body.aree); if (!ar || ar.includes('studente')) return out({ok: false, error: 'scegli almeno un’area (non studenti)'}, 400);
+      c.aree = ar; c.allenatore = ar.includes('coach'); for (const d of Object.values(st.dispositivi)) if (d.codice === c.codice && !d.admin) d.allenatore = c.allenatore;
+      await save(st); return out({ok: true, aree: areeOf(c)});
+    }
+    // 9.68 🏫 classi: una cartolina (codice) per studente, “Studente 1, 2, 3…”, nessun dato personale; tutti scadono alla data di fine corso scelta da Croby
+    if (a === 'classeNuova'){
+      st.classi ||= {}; const nome = short(body.nome).trim().slice(0, 40), n = Math.min(40, Math.max(1, parseInt(body.n, 10) || 0)), fino = +body.fino || 0;
+      if (!nome) return out({ok: false, error: 'scrivi il nome della classe'}, 400);
+      if (!(fino > now + 3600e3 && fino < now + 400 * 864e5)) return out({ok: false, error: 'data di fine corso non valida (al massimo 13 mesi)'}, 400);
+      if (Object.keys(st.classi).length >= 60) return out({ok: false, error: 'troppe classi: chiudi quelle finite'}, 400);
+      const id = 'cl-' + rnd(8), cl = st.classi[id] = {id, nome, n, fino, creato: now, codici: []};
+      for (let i = 1; i <= n; i++){ let code; do { code = rnd(8); } while (st.codici[code]); st.codici[code] = {codice: code, nome: 'Studente ' + i + ' – ' + nome, creato: now, scade: fino, durata: null, usi: [], classe: id, num: i, aree: ['studente']}; cl.codici.push(code); }
+      await save(st); return out({ok: true, classe: {id, nome, n, fino, creato: now, codici: cl.codici.map((c, i) => ({num: i + 1, codice: fmtC(c)}))}});
+    }
+    if (a === 'classeLista'){
+      const C = Object.values(st.classi || {}).sort((x, y) => y.creato - x.creato), VISTO = {};
+      const devs = Object.values(st.dispositivi).filter(d => d.codice && st.codici[d.codice]?.classe);
+      await Promise.all(devs.slice(0, 1500).map(async d => { VISTO[d.id] = await getVisto(d.id).catch(() => null); }));
+      const wk = now - 7 * 864e5;
+      return out({ok: true, classi: C.map(cl => { const st2 = cl.codici.map(code => { const c = st.codici[code] || {}, D = devs.filter(d => d.codice === code), v = Math.max(0, ...D.map(d => VISTO[d.id] || d.at || 0));
+          return {num: c.num, codice: fmtC(code), usato: D.length > 0, visto: v || null, attivo7: v >= wk, revocato: !!c.revocato}; });
+        return {id: cl.id, nome: cl.nome, n: cl.n, fino: cl.fino, creato: cl.creato, chiusa: !!cl.chiusa, q: cl.q || null, inst: st2.filter(x => x.usato).length, attivi7: st2.filter(x => x.attivo7).length, studenti: st2}; })});
+    }
+    if (a === 'classeFino' || a === 'classeChiudi'){
+      const cl = (st.classi || {})[String(body.id || '')]; if (!cl) return out({ok: false, error: 'classe non trovata'}, 404);
+      const fino = a === 'classeChiudi' ? now - 1000 : +body.fino || 0;
+      if (a === 'classeFino' && !(fino > now && fino < now + 400 * 864e5)) return out({ok: false, error: 'data non valida (al massimo 13 mesi)'}, 400);
+      cl.fino = fino; cl.chiusa = a === 'classeChiudi'; for (const code of cl.codici){ const c = st.codici[code]; if (c) c.scade = fino; }
+      for (const d of Object.values(st.dispositivi)) if (d.codice && cl.codici.includes(d.codice)) d.fino = fino;
+      await save(st); return out({ok: true, fino});
+    }
+    // cartolina persa: il vecchio codice si spegne e lo stesso numero riceve un codice nuovo
+    if (a === 'classeRifai'){
+      const cl = (st.classi || {})[String(body.id || '')], num = parseInt(body.num, 10); if (!cl || !(num >= 1 && num <= cl.codici.length)) return out({ok: false, error: 'classe non trovata'}, 404);
+      const old = cl.codici[num - 1], oc = st.codici[old]; if (oc) oc.revocato = true;
+      for (const d of Object.values(st.dispositivi)) if (d.codice === old) delete st.dispositivi[d.id];
+      let code; do { code = rnd(8); } while (st.codici[code]);
+      st.codici[code] = {codice: code, nome: 'Studente ' + num + ' – ' + cl.nome, creato: now, scade: cl.fino, durata: null, usi: [], classe: cl.id, num, aree: ['studente']}; cl.codici[num - 1] = code;
+      await save(st); return out({ok: true, num, codice: fmtC(code)});
+    }
+    if (a === 'classeElimina'){
+      const cl = (st.classi || {})[String(body.id || '')]; if (!cl) return out({ok: false, error: 'classe non trovata'}, 404);
+      if (cl.fino > now && !body.sicuro) return out({ok: false, error: 'il corso non è ancora finito'}, 400);
+      for (const code of cl.codici){ delete st.codici[code]; for (const d of Object.values(st.dispositivi)) if (d.codice === code) delete st.dispositivi[d.id]; }
+      delete st.classi[cl.id]; await save(st); return out({ok: true});
     }
     // crediti tolti a mano da Croby (es. consumi che vede su Netlify) e costo di ogni versione caricata
     if (a === 'creditiTogli' || a === 'creditiCosto' || a === 'creditiAnnulla'){
@@ -482,10 +566,10 @@ export default async (req, context) => {
       return out({ok: true, ...D, ora: now, ver: SRV_VER});
     }
     if (a === 'lista'){
-      const VISTO = {}, USO = {}, VX = {}; await Promise.all(Object.keys(st.dispositivi).slice(0, 400).map(async id => { VX[id] = await getVistoX(id); VISTO[id] = VX[id]?.t || null; if (!st.dispositivi[id].admin) USO[id] = usoSum(await getUso(id)); }));
-      const codici = Object.values(st.codici).sort((x, y) => y.creato - x.creato).slice(0, 200).map(c => ({codice: c.codice.slice(0, 4) + '-' + c.codice.slice(4), nome: c.nome, creato: c.creato, scade: c.scade, usato: (c.usi || []).length > 0, revocato: !!c.revocato, bloccato: !!c.bloccato, durata: c.durata || null, allenatore: !!c.allenatore, tag: c.tag || [], nota: c.nota || '', max: c.max || 1, lez: c.lez || [], sc: c.sc || null, tieni: !!c.tieni}));
+      const VISTO = {}, USO = {}, VX = {}; await Promise.all(Object.keys(st.dispositivi).filter(id => !(st.dispositivi[id].codice && st.codici[st.dispositivi[id].codice]?.classe)).slice(0, 400).map(async id => { VX[id] = await getVistoX(id); VISTO[id] = VX[id]?.t || null; if (!st.dispositivi[id].admin) USO[id] = usoSum(await getUso(id)); }));
+      const codici = Object.values(st.codici).filter(c => !c.classe).sort((x, y) => y.creato - x.creato).slice(0, 300).map(c => ({aree: areeOf(c), codice: c.codice.slice(0, 4) + '-' + c.codice.slice(4), nome: c.nome, creato: c.creato, scade: c.scade, usato: (c.usi || []).length > 0, revocato: !!c.revocato, bloccato: !!c.bloccato, durata: c.durata || null, allenatore: !!c.allenatore, tag: c.tag || [], nota: c.nota || '', max: c.max || 1, lez: c.lez || [], sc: c.sc || null, tieni: !!c.tieni}));
       const BK = {}; await Promise.all(Object.values(st.dispositivi).filter(d => d.bk).slice(0, 300).map(async d => { const s2 = await store(); BK[d.id] = await s2.get('bkc/' + d.bk, {type: 'json'}).catch(() => null); }));
-      const dispositivi = Object.values(st.dispositivi).sort((x, y) => y.at - x.at).slice(0, 300).map(d => ({id: d.id, nome: d.nome, codice: d.codice ? d.codice.slice(0, 4) + '-' + d.codice.slice(4) : '', admin: !!d.admin, at: d.at, visto: VISTO[d.id] || d.visto || null, uso: USO[d.id] || null, ua: d.ua, bloccato: !!d.bloccato, fino: d.fino || null, rinnovi: d.rinnovi || 0, questo: d.id === me.d, bk: d.bk ? d.bk.slice(0, 4) + '-' + d.bk.slice(4) : null, bkAt: BK[d.id]?.at || null, bkSize: BK[d.id]?.size || 0, ver: VX[d.id]?.v || null, inst: VX[d.id]?.i ?? null}));
+      const dispositivi = Object.values(st.dispositivi).filter(d => !(d.codice && st.codici[d.codice]?.classe)).sort((x, y) => y.at - x.at).slice(0, 300).map(d => ({id: d.id, nome: d.nome, codice: d.codice ? d.codice.slice(0, 4) + '-' + d.codice.slice(4) : '', admin: !!d.admin, at: d.at, visto: VISTO[d.id] || d.visto || null, uso: USO[d.id] || null, ua: d.ua, bloccato: !!d.bloccato, fino: d.fino || null, rinnovi: d.rinnovi || 0, questo: d.id === me.d, bk: d.bk ? d.bk.slice(0, 4) + '-' + d.bk.slice(4) : null, bkAt: BK[d.id]?.at || null, bkSize: BK[d.id]?.size || 0, ver: VX[d.id]?.v || null, inst: VX[d.id]?.i ?? null}));
       let pul = null; try { pul = await pulizia(st, VX, now); if (pul.fatti.some(x => x.at === now)) return out({ok: true, codici: codici.filter(c => st.codici[c.codice.replace('-', '')]), dispositivi: dispositivi.filter(d => d.admin || st.dispositivi[d.id]), pulizia: pul, srv: SRV_VER}); } catch {}
       return out({ok: true, codici, dispositivi, pulizia: pul, srv: SRV_VER});
     }
