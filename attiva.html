@@ -113,6 +113,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <style>
+.mvwarn{margin:14px 0;padding:16px;border-radius:16px;border:2px solid #e0a33b;background:#fff3df;color:#5a3a00;display:grid;gap:10px}.mvwarn h3{margin:0;font-size:20px;color:#7a4a00}.mvwarn p{margin:0;line-height:1.45;font-size:15.5px}.mvwarn .btn{margin:0}.mvwarn .mvno{background:#fff;color:#14202b;border:2px solid #c9d1db;box-shadow:none}
+
 :root{--bg:#EEF1F4;--surface:#fff;--ink:#14202B;--muted:#5B6875;--line:#D6DCE2;--accent:#C21F32;--ok:#2E9D5B;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1218;--surface:#131D26;--ink:#E8EEF3;--muted:#9AA8B5;--line:#24313D;--accent:#E8314B;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -167,6 +169,7 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
     <p class="hint" id="lastStep" hidden data-t="lastStep"></p>
     <button class="btn" id="go" data-t="go"></button>
     <div class="msg" id="msg"></div>
+    <div class="mvwarn" id="mvWarn" hidden role="alertdialog" aria-labelledby="mvH"><h3 id="mvH"></h3><p id="mvP"></p><p id="mvP2"></p><button class="btn" id="mvGo" type="button"></button><button class="btn mvno" id="mvNo" type="button"></button></div>
     <p class="small" data-t="once"></p>
   </section>
   <section id="sHave" hidden>
@@ -307,6 +310,27 @@ $('#code').addEventListener('input', e => {
         v = v.slice(0, 4) + '-' + v.slice(4);
     e.target.value = v;
 });
+
+// 9.84 ⚠️ codice già attivo su un altro dispositivo: avviso prima di spostarlo
+var MV = {
+    it: { h: '⚠️ Attenzione', p: 'Questo codice è già attivo su un altro dispositivo. Se continui, l’app qui si attiva e sull’altro dispositivo si spegne subito.', p2: 'Il tuo profilo permette {0}: non è consentito usare lo stesso codice su più dispositivi. Se ti serve un altro dispositivo (per esempio un tablet), contatta Croby, l’amministratore. Croby riceve comunque un avviso.', p21: 'un solo dispositivo', pn: '{0} dispositivi', go: 'Continua: sposta qui (l’altro si spegne)', no: 'Annulla' },
+    en: { h: '⚠️ Warning', p: 'This code is already active on another device. If you continue, the app turns on here and immediately turns off on the other device.', p2: 'Your profile allows {0}: using the same code on more devices is not allowed. If you need another device (for example a tablet), contact Croby, the administrator. Croby receives a notice anyway.', p21: 'only one device', pn: '{0} devices', go: 'Continue: move it here (the other turns off)', no: 'Cancel' },
+    fil: { h: '⚠️ Babala', p: 'Aktibo na ang code na ito sa ibang device. Kapag nagpatuloy ka, mag-a-activate ang app dito at agad mamamatay sa kabilang device.', p2: 'Pinapayagan ng profile mo ang {0}: bawal gamitin ang parehong code sa mas maraming device. Kung kailangan mo ng isa pang device (halimbawa tablet), kontakin si Croby, ang administrator. Makakatanggap pa rin si Croby ng abiso.', p21: 'isang device lang', pn: '{0} device', go: 'Ituloy: ilipat dito (mamamatay ang isa)', no: 'Kanselahin' }
+};
+function mvShow(max) {
+    var M = MV[L] || MV.it, w = $('#mvWarn');
+    $('#mvH').textContent = M.h;
+    $('#mvP').textContent = M.p;
+    $('#mvP2').textContent = M.p2.replace('{0}', max > 1 ? M.pn.replace('{0}', max) : M.p21);
+    $('#mvGo').textContent = M.go;
+    $('#mvNo').textContent = M.no;
+    w.hidden = false;
+    $('#go').hidden = true;
+    try { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+    $('#mvNo').focus();
+}
+$('#mvGo').onclick = function () { $('#mvWarn').hidden = true; $('#go').hidden = false; window.__mvOk = true; $('#go').click(); };
+$('#mvNo').onclick = function () { $('#mvWarn').hidden = true; $('#go').hidden = false; window.__mvOk = false; };
 $('#go').onclick = async () => {
     const c = $('#code').value.trim();
     if (!c) {
@@ -317,7 +341,14 @@ $('#go').onclick = async () => {
     b.disabled = true;
     b.textContent = t('wait');
     try {
-        const j = await post({ a: 'attiva', codice: c, app: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) });
+        const j = await post({ a: 'attiva', codice: c, conferma: !!window.__mvOk, app: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) });
+        window.__mvOk = false;
+        if (!j.ok && j.avviso === 'sposta') {
+            mvShow(j.max || 1);
+            b.disabled = false;
+            b.textContent = t('go');
+            return;
+        }
         if (j.ok) {
             try {
                 localStorage.setItem('cpuCode', c.toUpperCase());
