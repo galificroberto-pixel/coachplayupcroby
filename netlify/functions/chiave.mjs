@@ -120,8 +120,8 @@ const areeOk = v => { const a = (Array.isArray(v) ? v : []).filter((x, i, A) => 
 const fmtC = c => c.slice(0, 4) + '-' + c.slice(4);
 // 💳 crediti Netlify: ogni versione caricata (deploy in produzione) costa 15 crediti. Netlify non dà i crediti rimasti a un'app,
 // quindi qui si annota ogni deploy nuovo (la prima volta che il server gira con quella versione) e la lettura scritta da Croby.
-const SRV_VER = '9.79';
-const SRV_BUILD = '9.79-0cb9f649';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
+const SRV_VER = '9.80';
+const SRV_BUILD = '9.80-092fc83d';   // diverso per ogni zip (anche con la stessa versione): così ogni caricamento si conta
 let DEPLOY_OK = false;
 async function noteDeploy(context){
   if (DEPLOY_OK) return; DEPLOY_OK = true;
@@ -371,6 +371,56 @@ export default async (req, context) => {
       const i = parseInt(body.i, 10); if (!(i >= 0 && i < m.n) || body.id !== m.id) return out({ok: false, error: 'pezzo non valido'}, 400);
       const part = await s.get(`bk/${c}/${m.id}/${i}`, {type: 'json'}).catch(() => null); if (!part) return out({ok: false, error: 'backup incompleto'}, 404);
       return out({ok: true, i, d: part.d});
+    }
+    // 9.80 🔄 SINCRONIZZAZIONE ADMIN: i dati di Croby uguali su tutti i suoi dispositivi (solo il proprietario, nessun giocatore)
+    if (a === 'syIdx' || a === 'syPut' || a === 'syPutBig' || a === 'syGet' || a === 'syGetBig' || a === 'syDel'){
+      if (!me || me.r !== 'a') return out({ok: false, error: 'solo per il proprietario'}, 403);
+      const dv = st.dispositivi[me.d]; if (!dv || !dv.admin || dv.bloccato) return out({ok: false, error: 'dispositivo non attivo'}, 403);
+      const s = await store(), CH = 2500000, MAXT = 400 * 1048576;
+      const kOk = k => typeof k === 'string' && k.length > 2 && k.length <= 160 && /^[LI]:/.test(k);
+      const enc = k => Buffer.from(k, 'utf8').toString('base64url');
+      const getIdx = async () => { const x = (await s.get('as/idx', {type: 'json'}).catch(() => null)) || {}; x.it ||= {}; x.del ||= {}; return x; };
+      const tot = x => Object.values(x.it).reduce((t, e) => t + (e.sz || 0), 0);
+      const dropOld = async (k, e) => { if (!e || !s.delete) return; try { if (e.n) { for (let i = 0; i < e.n; i++) await s.delete(`as/c/${enc(k)}/${e.id}/${i}`); } else await s.delete('as/i/' + enc(k)); } catch {} };
+      const dev = String(me.d).slice(-6);
+      if (a === 'syIdx'){ const x = await getIdx(); for (const [k, t] of Object.entries(x.del)) if (now - t > 90 * 864e5) delete x.del[k]; return out({ok: true, it: x.it, del: x.del, at: x.at || 0, tot: tot(x), dev}); }
+      if (a === 'syPut'){
+        const items = Array.isArray(body.items) ? body.items : []; let size = 0;
+        for (const x of items){ if (!kOk(x.k) || typeof x.d !== 'string' || typeof x.h !== 'string' || x.h.length > 40) return out({ok: false, error: 'dato non valido'}, 400); size += x.d.length; }
+        if (!items.length || items.length > 400 || size > CH) return out({ok: false, error: 'pacchetto troppo grande'}, 413);
+        for (const x of items) await s.setJSON('as/i/' + enc(x.k), {h: x.h, d: x.d});
+        const idx = await getIdx();
+        for (const x of items){ const old = idx.it[x.k]; if (old && old.n) await dropOld(x.k, old); idx.it[x.k] = {h: x.h, sz: x.d.length, at: now, dev}; delete idx.del[x.k]; }
+        if (tot(idx) > MAXT) return out({ok: false, error: 'spazio della sincronizzazione pieno'}, 413);
+        idx.at = now; await s.setJSON('as/idx', idx); return out({ok: true, at: now, n: items.length});
+      }
+      if (a === 'syPutBig'){
+        const k = body.k, id = /^[A-Za-z0-9-]{6,40}$/.test(body.id || '') ? body.id : null, i = parseInt(body.i, 10), n = parseInt(body.n, 10), d = typeof body.d === 'string' ? body.d : null;
+        if (!kOk(k) || !id || !(n >= 1 && n <= 40) || !(i >= 0 && i < n) || d == null || d.length > CH || typeof body.h !== 'string') return out({ok: false, error: 'pezzo non valido'}, 400);
+        await s.setJSON(`as/c/${enc(k)}/${id}/${i}`, {d});
+        if (i < n - 1) return out({ok: true, i});
+        const idx = await getIdx(), old = idx.it[k], sz = parseInt(body.size, 10) || 0;
+        if (tot(idx) - (old?.sz || 0) + sz > MAXT) return out({ok: false, error: 'spazio della sincronizzazione pieno'}, 413);
+        if (old && !(old.n && old.id === id)) await dropOld(k, old);
+        idx.it[k] = {h: body.h, sz, at: now, dev, n, id}; delete idx.del[k]; idx.at = now; await s.setJSON('as/idx', idx);
+        return out({ok: true, i, fine: true, at: now});
+      }
+      if (a === 'syGet'){
+        const ks = (Array.isArray(body.ks) ? body.ks : []).filter(kOk).slice(0, 400), got = {}, more = []; let size = 0;
+        for (const k of ks){ if (size > CH){ more.push(k); continue; } const v = await s.get('as/i/' + enc(k), {type: 'json'}).catch(() => null); if (v){ got[k] = v; size += (v.d || '').length; } }
+        return out({ok: true, got, more});
+      }
+      if (a === 'syGetBig'){
+        const k = body.k, i = parseInt(body.i, 10); if (!kOk(k)) return out({ok: false, error: 'dato non valido'}, 400);
+        const e = (await getIdx()).it[k]; if (!e || !e.n || !(i >= 0 && i < e.n)) return out({ok: false, error: 'non trovato'}, 404);
+        const part = await s.get(`as/c/${enc(k)}/${e.id}/${i}`, {type: 'json'}).catch(() => null); if (!part) return out({ok: false, error: 'incompleto'}, 404);
+        return out({ok: true, i, n: e.n, h: e.h, d: part.d});
+      }
+      if (a === 'syDel'){
+        const ks = (Array.isArray(body.ks) ? body.ks : []).filter(kOk).slice(0, 400), idx = await getIdx();
+        for (const k of ks){ await dropOld(k, idx.it[k]); delete idx.it[k]; idx.del[k] = now; }
+        idx.at = now; await s.setJSON('as/idx', idx); return out({ok: true, n: ks.length});
+      }
     }
     if (a === 'uso'){
       if (!me || me.r === 'a') return out({ok: true, skip: true});
